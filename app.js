@@ -113,7 +113,7 @@
     event.preventDefault();
     const data = new FormData(form);
     const value = key => String(data.get(key) || '').trim();
-    const lead = { name: value('name'), firm: value('firm'), phone: value('phone'), email: value('email'), type: value('type'), time: value('time'), website: value('website'), source: $('#book') ? 'homepage form' : 'booking page', plan, enquiry: trialEnquiry ? 'free trial' : 'demo' };
+    const lead = { name: value('name'), firm: value('firm'), phone: value('phone'), email: value('email'), type: value('type'), time: value('time'), website: value('website'), source: form.dataset.source || 'booking page', plan, enquiry: trialEnquiry ? 'free trial' : 'demo' };
     const digits = lead.phone.replace(/\D/g, '').length;
     const problem = !lead.name ? ['#demo-name', 'Please enter your name.']
       : !lead.firm ? ['#demo-firm', 'Please enter your firm’s name.']

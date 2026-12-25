@@ -479,7 +479,7 @@
       state.busy = true;
       render();
       let sent = true;
-      try { await window.fvSendLead({ ...lead, source: 'chat' }); }
+      try { await window.fvSendLead({ ...lead, source: 'chat', type: document.querySelector('#demo-form input[name="type"]')?.value || '' }); }
       catch (error) { console.error('Could not send the number from the chat.', error); sent = false; }
       if (disposed || expectedRun !== runId) return null;
       state.busy = false;
