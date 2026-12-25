@@ -1,0 +1,19 @@
+/* The wordmark in the current text colour, so one file serves both themes.
+   Use <span class="fv-logo" role="img" aria-label="FirmVault"></span> and set a height or width on it.
+ Use .fv-symbol for the symbol; the browser icon needs the PNGs (symbol-white.png, symbol-black.png). */
+.fv-logo {
+  display: inline-block;
+  aspect-ratio: 1464 / 426;
+  background-color: currentColor;
+  -webkit-mask: url("logos/logo.svg") center / contain no-repeat;
+  mask: url("logos/logo.svg") center / contain no-repeat;
+}
+
+/* The symbol alone, the same way. Set a width; the height follows. */
+.fv-symbol {
+  display: inline-block;
+  aspect-ratio: 428 / 466;
+  background-color: currentColor;
+  -webkit-mask: url("symbol/symbol.svg") center / contain no-repeat;
+  mask: url("symbol/symbol.svg") center / contain no-repeat;
+}

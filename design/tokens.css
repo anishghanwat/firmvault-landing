@@ -1,0 +1,50 @@
+/* FirmVault design tokens. Light only. Five colours: off-white, black, grey, green and dark green.
+   The one tint is the layer tint.
+   No gradients or patterns in the shared set. */
+:root {
+  color-scheme: light;
+
+  /* Palette: the only five colours */
+  --fv-white: #f4f4f5;
+  --fv-black: #0b0b0d;
+  --fv-grey: #5f5f68;        /* secondary text; 5.75:1 on off-white */
+  --fv-green: #007a5e;       /* links, icons, focus; 4.84:1 on off-white */
+  --fv-green-dark: #00523f;  /* button hover */
+
+  /* Semantic */
+  --fv-bg: var(--fv-white);
+  --fv-text: var(--fv-black);
+  --fv-muted: var(--fv-grey);
+  --fv-border: rgb(11 11 13 / .18);
+  --fv-hover: rgb(11 11 13 / .06);          /* hovered or selected rows */
+  --fv-hover-solid: #e4e4e7;                /* hovered neutral buttons and tiles */
+  --fv-accent: var(--fv-green);
+  --fv-button: var(--fv-green);             /* primary button background */
+  --fv-button-hover: var(--fv-green-dark);
+  --fv-on-accent: var(--fv-white);  /* off-white text on green */
+  --fv-focus: var(--fv-green);
+  --fv-error: #b42318;
+
+  /* Layers: nested surfaces alternate between these two, so depth never costs text contrast */
+  --fv-layer-base: var(--fv-bg);
+  --fv-layer-tint: color-mix(in srgb, var(--fv-black) 3%, var(--fv-bg));
+
+  /* Shape: rounded corners that step down with depth, 1px borders, no shadows */
+  --fv-radius-1: 28px;  /* page card, dialog */
+  --fv-radius-2: 18px;  /* card inside it */
+  --fv-radius-3: 12px;  /* card inside that, and controls */
+  --fv-radius-4: 6px;   /* small marks */
+  --fv-radius-pill: 999px;
+  --fv-radius: var(--fv-radius-3);
+  --fv-border-width: 1px;
+
+  /* Type: Helvetica everywhere, no web font */
+  --fv-font-heading: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --fv-font-body: var(--fv-font-heading);
+  --fv-font-mono: var(--fv-font-heading);
+  --fv-heading-tracking: -.02em;
+}
+
+@media (max-width: 700px) {
+  :root { --fv-radius-1: 20px; --fv-radius-2: 14px; --fv-radius-3: 10px; }
+}

@@ -1,0 +1,13 @@
+/* Shared shapes for plain elements. Load after tokens.css. Pages give their own cards a radius from the tokens:
+   --fv-radius-1 for the outer card, -2 inside it, -3 inside that. A box with a radius needs padding, so its content
+   clears the curve; a box that clips a scrolling list needs the radius itself. */
+body :is(button, .button, input, select, textarea) { border-radius: var(--fv-radius-3); }
+body input[type="checkbox"] { border-radius: var(--fv-radius-4); }
+body input[type="radio"] { border-radius: 50%; }
+body input::file-selector-button { border-radius: var(--fv-radius-4); }
+
+/* A fieldset's heading sits inside its box. By default the browser sets it into the top border, which breaks a rounded
+   corner and the box's background. */
+body fieldset { border-radius: var(--fv-radius-2); }
+body fieldset > legend:not([class*="hidden"], [class*="sr-only"], [class*="batch-tag"]) { float: left; width: 100%; padding-inline: 0; }
+body fieldset > legend + * { clear: both; }
