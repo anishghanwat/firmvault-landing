@@ -1,5 +1,5 @@
 // Runs the site on this computer with a working form: node dev.mjs [port]
-// Requests are saved in .local/leads.db, and the Slack message is printed here instead of being sent.
+// Requests are saved in .local/leads.db, and the Slack message and email are printed here instead of being sent.
 // For local testing only. The live site runs on Cloudflare and never uses this file.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -23,7 +23,7 @@ const statement = (sql, values = []) => ({
   all: async () => ({ results: db.prepare(sql).all(...values) }),
   run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...values).changes) } }),
 });
-const env = { DB: { prepare: sql => statement(sql) }, DEMO_WEBHOOK_URL: `http://127.0.0.1:${port}/__slack` };
+const env = { DB: { prepare: sql => statement(sql) }, DEMO_WEBHOOK_URL: `http://127.0.0.1:${port}/__slack`, RESEND_API_URL: `http://127.0.0.1:${port}/__email`, RESEND_API_KEY: 'local', LEADS_EMAIL_TO: 'team@example.com' };
 const { onRequestPost } = await import(`data:text/javascript;base64,${fs.readFileSync(path.join(root, 'functions/api/demo.js')).toString('base64')}`);
 
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.xml': 'application/xml', '.txt': 'text/plain' };
@@ -62,6 +62,11 @@ const server = http.createServer(async (request, response) => {
     if (request.method === 'POST' && url.pathname === '/__slack') {
       const { text } = JSON.parse(await bodyOf(request));
       console.log(`\nSaved. Your team would get this in Slack:\n${text.replace(/^/gm, '  ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')}`);
+      return response.end('ok');
+    }
+    if (request.method === 'POST' && url.pathname === '/__email') {
+      const { to, reply_to, subject, text } = JSON.parse(await bodyOf(request));
+      console.log(`\nYour team would get this email:\n  To: ${to}\n  Reply to: ${reply_to || '-'}\n  Subject: ${subject}\n${text.replace(/^/gm, '  ')}`);
       return response.end('ok');
     }
     if (request.method === 'POST' && url.pathname === '/api/demo') {

@@ -1,11 +1,12 @@
 // Cloudflare Pages Function: POST /api/demo
-// Saves each demo or trial request in D1, then tells the team on Slack.
-// The visitor sees success only once the request is saved. See README.md for the DB binding and the secret.
+// Saves each demo or trial request in D1, then tells the team on Slack and by email.
+// The visitor sees success only once the request is saved. See README.md for the DB binding, the secrets and the email address.
 const LIMITS = { name: 100, firm: 150, phone: 20, email: 254, type: 60, team: 10, whatsapp: 3, plan: 120, enquiry: 20, source: 20, note: 200 };
 const CONSENT_VERSION = '2026-12-25'; // Change this when the WhatsApp consent wording on the form changes.
 const MAX_BODY = 10_000;
 const MAX_PER_PHONE_PER_HOUR = 6;
 const MAX_SLACK_ATTEMPTS = 20;
+const MAX_EMAIL_ATTEMPTS = 3;
 const reply = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -78,8 +79,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
     return reply(500, { ok: false });
   }
 
-  // Slack happens after the reply, so a slow or broken webhook never costs the visitor or the lead.
-  if (changed) waitUntil(notify(env, id, corrected));
+  // Slack and email happen after the reply, so a slow or broken service never costs the visitor or the lead.
+  // They run separately, so one failing doesn't stop the other.
+  if (changed) {
+    waitUntil(notify(env, id, corrected));
+    waitUntil(sendEmail(env, id, corrected));
+  }
   return reply(200, { ok: true, id });
 }
 
@@ -121,6 +126,48 @@ async function sendToSlack(env, id, corrected = false) {
   }
   await env.DB.prepare('UPDATE leads SET slack_sent_at = ? WHERE id = ? AND email = ? AND phone = ? AND name = ?').bind(new Date().toISOString(), id, row.email, row.phone, row.name).run();
   return true;
+}
+
+// Email this request to the team through Resend. Unlike Slack, an email that still fails after a few quick tries isn't sent later.
+async function sendEmail(env, id, corrected) {
+  if (!env.RESEND_API_KEY || !env.LEADS_EMAIL_TO) {
+    console.error(`RESEND_API_KEY or LEADS_EMAIL_TO is not set. Request ${id} is saved but no email was sent.`);
+    return;
+  }
+  try {
+    const row = await env.DB.prepare('SELECT * FROM leads WHERE id = ?').bind(id).first();
+    if (!row) return;
+    const text = message({ ...row, slack_attempts: 0 }, corrected);
+    const email = {
+      from: env.LEADS_EMAIL_FROM || 'FirmVault website <onboarding@resend.dev>',
+      to: [env.LEADS_EMAIL_TO],
+      subject: [text.split(/[.\n]/)[0], row.name, row.firm || row.note].filter(Boolean).join(' - ').slice(0, 200),
+      text,
+    };
+    // Lets the team press Reply to answer the visitor. Skipped for an unusual address, which could make Resend refuse the email.
+    if (/^[\w.+-]+@[a-z\d-]+(\.[a-z\d-]+)+$/i.test(row.email)) email.reply_to = row.email;
+    // The same key on every try, so a try that seemed to fail but didn't can't send the email twice.
+    const key = crypto.randomUUID();
+    for (let attempt = 1; ; attempt++) {
+      let problem;
+      try {
+        const sent = await fetch(env.RESEND_API_URL || 'https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': key },
+          body: JSON.stringify(email),
+          signal: AbortSignal.timeout(7_000),
+        });
+        if (sent.ok) return;
+        problem = new Error(`Resend answered ${sent.status}`);
+        // Other answers, such as a wrong key, won't change on another try.
+        if (sent.status !== 429 && sent.status < 500) throw Object.assign(problem, { final: true });
+      } catch (error) { problem = error; }
+      if (problem.final || attempt >= MAX_EMAIL_ATTEMPTS) throw problem;
+      await new Promise(done => setTimeout(done, attempt * 1000));
+    }
+  } catch (error) {
+    console.error(`Request ${id} is saved but no email was sent.`, error);
+  }
 }
 
 function message(row, corrected) {
