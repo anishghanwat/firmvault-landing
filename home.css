@@ -12,13 +12,19 @@
 .fv-stage-track span,body .fv-pill{font-size:13px}
 body .fv-card{height:min(500px,calc(100vh - 80px))}
 .fv-feed>.fv-message.is-in:first-of-type,.fv-pill+.fv-message{font-size:16px;line-height:1.5}
-.cv-compare h2{max-width:17ch}
-.cv-ways ol{list-style:none;padding:0;counter-reset:way}
-.cv-ways li{display:flex;gap:16px;padding:14px 0;border-top:1px solid var(--fv-border);color:var(--fv-text);counter-increment:way}
-.cv-ways li::before{content:counter(way);flex:none;width:1ch;color:var(--fv-muted)}
-.cv-ways article{display:flex;flex-direction:column}
-.cv-talk{flex:1;justify-content:center}
-.cv-talk p{font-size:17px}
+.cv-compare h2{max-width:none}
+.hv-table{width:100%;margin-top:44px;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:left;font-size:18px;line-height:1.5}
+.hv-table th,.hv-table td{padding:26px 28px;border-top:1px solid var(--fv-border);vertical-align:middle;font-weight:400}
+.hv-table :is(th,td):first-child{width:30%;padding-left:0}
+.hv-table tbody th{text-wrap:balance;font-size:20px;font-weight:600;line-height:1.35}
+.hv-table thead :is(th,td){vertical-align:bottom;padding-block:20px;border-top:0;font-size:20px;font-weight:600}
+.hv-table :is(th,td):nth-child(2){color:var(--fv-muted)}
+.hv-table :is(th,td):nth-child(3){width:38%;border-color:rgb(244 244 245/.2);background:var(--fv-green-dark);color:var(--fv-white)}
+.hv-table thead th:nth-child(3){padding-top:28px;border-radius:var(--fv-radius-1) var(--fv-radius-1) 0 0}
+.hv-table tr:last-child td:nth-child(3){padding-bottom:32px;border-radius:0 0 var(--fv-radius-1) var(--fv-radius-1)}
+.hv-table span{display:flex;gap:14px;align-items:flex-start;font-weight:500}
+.hv-table svg{flex:none;width:26px;height:26px;padding:5px;border-radius:50%;background:var(--fv-white);color:var(--fv-green-dark);fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.hv-cta{margin-top:36px}
 #features{padding-top:0}
 
 /* Features, each with the part of the product it describes */
@@ -104,12 +110,23 @@ table.hf-access{display:table;border-collapse:separate;border-spacing:0;text-ali
   .cv-close-copy{display:contents}
   .cv-close-copy h2{order:1}.cv-close-copy h2+p{order:2;margin-top:-18px}.cv-close .cv-form{order:3}.cv-close .cv-or{order:4;margin:0}.cv-close .hc-steps{order:5;margin:8px 0 0}
 }
+@media(max-width:760px){
+  /* Each situation becomes a card, with the two answers one above the other */
+  .hv-table,.hv-table tbody,.hv-table tr,.hv-table tbody :is(th,td){display:block;width:auto!important}
+  .hv-table{margin-top:28px;font-size:17px}
+  .hv-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .hv-table tr{overflow:hidden;border:1px solid var(--fv-border);border-radius:var(--fv-radius-2)}
+  .hv-table tr+tr{margin-top:14px}
+  .hv-table tbody :is(th,td){padding:12px 18px!important;border:0;border-radius:0!important}
+  .hv-table tbody th{padding-top:16px!important;padding-bottom:0!important}
+  .hv-table td::before{content:attr(data-label);display:block;margin-bottom:4px;font-size:14px;font-weight:600}
+  .hv-cta{display:none!important} /* the bar at the bottom of the screen has the same button */
+}
 @media(max-width:600px){
   .section-space{padding-block:60px}
   #fv-hero .hero-grid{gap:0;padding-block:32px 24px}
   #fv-hero .hero-visual{width:calc(100% + 32px);max-width:none;margin-inline:-16px}
   body .fv-card{height:440px}
-  .cv-ways li{padding:11px 0}
   .hf-grid{gap:14px}
   .hf-card{gap:22px;padding:24px 18px 18px}
   .hf-card h3{font-size:23px}
