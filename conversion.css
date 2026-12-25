@@ -185,3 +185,21 @@ body .booking-panel.cv-form{background-color:var(--fv-white);padding:32px}
 .pg-lines div{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--fv-border)}
 .pg-lines dt{color:var(--fv-muted)}
 .pg-lines dd{margin:0;font-variant-numeric:tabular-nums}
+
+/* Two-step form */
+.cf-progress{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 18px}
+.cf-progress i{height:4px;border-radius:2px;background:var(--fv-border)}
+.cf-progress i:first-child,.is-step-2 .cf-progress i{background:var(--fv-green)}
+.cf-step{min-width:0;margin:0;padding:0;border:0}
+.cf-step legend{margin-bottom:18px;padding:0;font-size:18px;font-weight:600;line-height:1.35}
+.cf-phone{display:flex;align-items:center;border:1px solid var(--fv-border);border-radius:var(--fv-radius-3);background:var(--fv-bg)}
+.cf-phone:focus-within{outline:2px solid var(--fv-focus);outline-offset:2px}
+.cf-phone span{flex:none;padding-left:14px;color:var(--fv-muted);font-size:16px}
+.cf-phone span[hidden]{display:none}
+.booking-panel .form-row .cf-phone input{flex:1;min-width:0;border:0!important;outline:0;background:none;padding-left:10px}
+.cf-error{margin:7px 0 0;color:var(--fv-error);font-size:14px;line-height:1.45}
+.cf-error[hidden]{display:none}
+.form-row [aria-invalid=true]{border-color:var(--fv-error)}
+.cf-phone:has([aria-invalid=true]){border-color:var(--fv-error)}
+.cf-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin:0 0 18px;padding:6px 14px;border:1px solid var(--fv-border);border-radius:var(--fv-radius-3);font-size:15px;overflow-wrap:anywhere}
+.cf-summary button{min-height:44px;padding:0 4px;border:0;background:none;color:var(--fv-green);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
