@@ -5,7 +5,29 @@ The firmvault.app website: plain HTML, CSS and JavaScript, with no build step.
 ## Deploy on Cloudflare Pages
 
 1. Connect this repository. Leave the build command empty and set the output directory to `/`.
-2. Add an encrypted variable, `DEMO_WEBHOOK_URL`, holding a Slack incoming webhook address. Never commit it.
-3. Redeploy, then send a test request from `/book-demo/`.
+2. Create a D1 database, for example `firmvault-leads`. Open its Console and run the contents of `functions/schema.sql`.
+3. In the Pages project settings, add a D1 binding named `DB` that points to that database.
+4. Add an encrypted variable, `DEMO_WEBHOOK_URL`, holding a Slack incoming webhook address. Never commit it.
+5. Redeploy, then send a test request from `/book-demo/`. Check that it is in the database and in Slack.
 
-`functions/api/demo.js` handles `POST /api/demo` and passes each demo request to that webhook. If it is missing or fails, the booking page offers the visitor a ready-made email instead.
+Use a separate database for preview deployments, so test requests don't mix with real ones.
+
+## How requests are handled
+
+`functions/api/demo.js` handles `POST /api/demo`. It saves the request in the `leads` table, answers the visitor, then posts to Slack.
+
+- If the request can't be saved, or `DB` is missing, the visitor is offered a ready-made email instead.
+- If Slack fails, the request stays saved. It is sent again after the next request that does reach Slack.
+
+Useful queries for the database Console:
+
+```sql
+-- Latest requests
+SELECT created_at, enquiry, name, firm, phone, email, note FROM leads ORDER BY created_at DESC LIMIT 50;
+
+-- Saved, but not yet in Slack
+SELECT * FROM leads WHERE slack_sent_at IS NULL;
+
+-- Someone asks us to delete their details (delete the Slack message too)
+DELETE FROM leads WHERE email = 'person@example.com' OR phone_digits LIKE '%9876543210';
+```

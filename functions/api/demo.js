@@ -1,16 +1,24 @@
 // Cloudflare Pages Function: POST /api/demo
-// Sends each demo request to a Slack-compatible incoming webhook.
-// Set DEMO_WEBHOOK_URL as an encrypted variable in the Pages project settings.
+// Saves each demo or trial request in D1, then tells the team on Slack.
+// The visitor sees success only once the request is saved. See README.md for the DB binding and the secret.
 const LIMITS = { name: 100, firm: 150, phone: 20, email: 254, type: 60, team: 10, whatsapp: 3, plan: 120, enquiry: 20, source: 20, note: 200 };
+const CONSENT_VERSION = '2026-12-25'; // Change this when the WhatsApp consent wording on the form changes.
+const MAX_BODY = 10_000;
+const MAX_PER_PHONE_PER_HOUR = 6;
+const MAX_SLACK_ATTEMPTS = 20;
 const reply = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const origin = request.headers.get('Origin');
   if (origin && origin !== new URL(request.url).origin) return reply(403, { ok: false });
 
   let input;
-  try { input = await request.json(); } catch { return reply(400, { ok: false }); }
+  try {
+    const body = await request.text();
+    if (body.length > MAX_BODY) return reply(413, { ok: false });
+    input = JSON.parse(body);
+  } catch { return reply(400, { ok: false }); }
   if (!input || typeof input !== 'object') return reply(400, { ok: false });
   // Only bots fill in the hidden field. Answer as normal so they don't retry.
   if (input.website) return reply(200, { ok: true });
@@ -19,38 +27,95 @@ export async function onRequestPost({ request, env }) {
   for (const [key, max] of Object.entries(LIMITS)) {
     lead[key] = String(input[key] ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
   }
-  const digits = lead.phone.replace(/\D/g, '').length;
+  const digits = lead.phone.replace(/\D/g, '');
   // The chat demo asks for a number first, then a name and firm as a follow-up.
   const fromChat = lead.source === 'chat';
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email);
-  if ((!fromChat && (!lead.name || !lead.firm || !emailOk)) || digits < 10 || digits > 15) return reply(400, { ok: false });
-  if (!env.DEMO_WEBHOOK_URL) {
-    console.error('DEMO_WEBHOOK_URL is not set, so a demo request was not delivered.');
+  if ((!fromChat && (!lead.name || !lead.firm || !emailOk)) || digits.length < 10 || digits.length > 15) return reply(400, { ok: false });
+
+  if (!env.DB) {
+    console.error('The DB binding is missing, so a request could not be saved.');
     return reply(503, { ok: false });
   }
 
-  const title = !fromChat ? `New FirmVault ${lead.enquiry || 'demo'} request` : lead.note ? 'More details from a chat demo lead' : 'New lead from the FirmVault chat demo';
-  const lines = [title];
-  if (lead.name) lines.push(`Name: ${lead.name}`);
-  if (lead.firm) lines.push(`Firm: ${lead.firm}`);
-  lines.push(`${fromChat ? 'WhatsApp' : 'Mobile'}: ${lead.phone}`);
-  if (lead.note) lines.push(`Name and firm: ${lead.note}`);
-  if (lead.email) lines.push(`Email: ${lead.email}`);
-  if (!fromChat) lines.push(`Agreed to WhatsApp messages: ${lead.whatsapp === 'Yes' ? 'Yes' : 'No. Call or email instead.'}`);
-  if (lead.type) lines.push(`Firm type: ${lead.type}`);
-  if (lead.team) lines.push(`Team size: ${lead.team}`);
-  if (lead.plan) lines.push(`Plan: ${lead.plan}`);
-  if (lead.source && !fromChat) lines.push(`Sent from: ${lead.source}`);
+  // The page sends the same id when it retries a request, so a retry is saved once.
+  const id = /^[0-9a-f-]{36}$/.test(input.id) ? input.id : crypto.randomUUID();
+  const now = new Date().toISOString();
+  let isNew;
+  try {
+    const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+    const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM leads WHERE phone_digits = ? AND created_at > ? AND id <> ?').bind(digits, hourAgo, id).first();
+    if (recent.n >= MAX_PER_PHONE_PER_HOUR) return reply(429, { ok: false });
+    const saved = await env.DB.prepare(`INSERT INTO leads
+      (id, created_at, enquiry, source, name, firm, email, phone, phone_digits, firm_type, team_size, plan, note, whatsapp_consent, consent_version)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING`)
+      .bind(id, now, lead.enquiry || (fromChat ? 'chat' : 'demo'), lead.source, lead.name, lead.firm, lead.email, lead.phone, digits, lead.type, lead.team, lead.plan, lead.note,
+        fromChat ? null : Number(lead.whatsapp === 'Yes'), fromChat ? null : CONSENT_VERSION).run();
+    isNew = saved.meta.changes === 1;
+  } catch (error) {
+    console.error('A request could not be saved.', error);
+    return reply(500, { ok: false });
+  }
+
+  // Slack happens after the reply, so a slow or broken webhook never costs the visitor or the lead.
+  if (isNew) waitUntil(notify(env, id));
+  return reply(200, { ok: true, id });
+}
+
+// Send this request to Slack. If that works, also send a few that failed earlier.
+async function notify(env, id) {
+  if (!env.DEMO_WEBHOOK_URL) {
+    console.error(`DEMO_WEBHOOK_URL is not set. Request ${id} is saved but Slack was not told.`);
+    return;
+  }
+  try {
+    if (!await sendToSlack(env, id)) return;
+    const recently = new Date(Date.now() - 60_000).toISOString();
+    const { results } = await env.DB.prepare(`SELECT id FROM leads WHERE slack_sent_at IS NULL AND slack_attempts < ? AND created_at < ? AND (slack_tried_at IS NULL OR slack_tried_at < ?)
+      ORDER BY created_at LIMIT 5`).bind(MAX_SLACK_ATTEMPTS, recently, recently).all();
+    for (const waiting of results) if (!await sendToSlack(env, waiting.id)) return;
+  } catch (error) {
+    console.error('Could not update the Slack status of a request.', error);
+  }
+}
+
+async function sendToSlack(env, id) {
+  const row = await env.DB.prepare('SELECT * FROM leads WHERE id = ?').bind(id).first();
+  if (!row || row.slack_sent_at) return true;
+  // Claim it first, so two visitors at once don't both send it.
+  const claim = await env.DB.prepare('UPDATE leads SET slack_attempts = slack_attempts + 1, slack_tried_at = ? WHERE id = ? AND slack_attempts = ?')
+    .bind(new Date().toISOString(), id, row.slack_attempts).run();
+  if (claim.meta.changes !== 1) return true;
   try {
     const sent = await fetch(env.DEMO_WEBHOOK_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: escape(lines.join('\n')) }),
+      body: JSON.stringify({ text: escape(message(row)) }),
+      signal: AbortSignal.timeout(10_000),
     });
     if (!sent.ok) throw new Error(`Webhook answered ${sent.status}`);
   } catch (error) {
-    console.error('Demo request was not delivered.', error);
-    return reply(502, { ok: false });
+    console.error(`Request ${id} is saved but Slack was not told.`, error);
+    return false;
   }
-  return reply(200, { ok: true });
+  await env.DB.prepare('UPDATE leads SET slack_sent_at = ? WHERE id = ?').bind(new Date().toISOString(), id).run();
+  return true;
+}
+
+function message(row) {
+  const fromChat = row.source === 'chat';
+  const lines = [!fromChat ? `New FirmVault ${row.enquiry} request` : row.note ? 'More details from a chat demo lead' : 'New lead from the FirmVault chat demo'];
+  if (row.name) lines.push(`Name: ${row.name}`);
+  if (row.firm) lines.push(`Firm: ${row.firm}`);
+  lines.push(`${fromChat ? 'WhatsApp' : 'Mobile'}: ${row.phone}`);
+  if (row.note) lines.push(`Name and firm: ${row.note}`);
+  if (row.email) lines.push(`Email: ${row.email}`);
+  if (!fromChat) lines.push(`Agreed to WhatsApp messages: ${row.whatsapp_consent ? 'Yes' : 'No. Call or email instead.'}`);
+  if (row.firm_type) lines.push(`Firm type: ${row.firm_type}`);
+  if (row.team_size) lines.push(`Team size: ${row.team_size}`);
+  if (row.plan) lines.push(`Plan: ${row.plan}`);
+  if (row.source && !fromChat) lines.push(`Sent from: ${row.source}`);
+  if (row.slack_attempts > 0) lines.push(`Received: ${row.created_at} (delayed)`);
+  lines.push(`Lead ID: ${row.id}`);
+  return lines.join('\n');
 }
