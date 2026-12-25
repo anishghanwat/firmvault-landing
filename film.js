@@ -1,21 +1,17 @@
 // The silent product loop in the hero. Plays only while it is on screen.
+// Clicking it pauses or resumes. It starts still for people who prefer reduced motion.
 (() => {
   const video = document.querySelector('#hero-loop');
-  const toggle = document.querySelector('.hl-toggle');
-  if (!video || !toggle) return;
+  if (!video) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let held = reduced.matches, inView = false;
   const update = () => {
-    if (inView && !held && !document.hidden) video.play().catch(() => { held = true; show(); });
+    // A refused or interrupted start is not a choice to stop: the next scroll or tap tries again.
+    if (inView && !held && !document.hidden) video.play().catch(() => {});
     else video.pause();
-    show();
   };
-  const show = () => {
-    toggle.classList.toggle('is-paused', held);
-    toggle.setAttribute('aria-label', held ? 'Play animation' : 'Pause animation');
-  };
-  toggle.hidden = false;
-  toggle.addEventListener('click', () => { held = !held; update(); });
+  video.addEventListener('click', () => { held = !video.paused; update(); });
+  document.addEventListener('pointerdown', event => { if (event.target !== video && video.paused) update(); });
   reduced.addEventListener('change', () => { held = reduced.matches; update(); });
   document.addEventListener('visibilitychange', update);
   if ('IntersectionObserver' in window) {
