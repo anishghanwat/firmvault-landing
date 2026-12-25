@@ -11,6 +11,12 @@
     root.querySelector('#pv-seats-display').textContent = seats;
     root.querySelector('#pv-storage-display').replaceChildren(document.createTextNode(String(storage)), Object.assign(document.createElement('span'), {textContent:'GB'}));
     root.querySelector('#pv-configuration').textContent = `${seats} seats · ${storage}GB storage`;
+    // The pricing page also shows how the total is made up.
+    const lines = root.querySelector('#pv-lines');
+    if (lines) {
+      lines.querySelector('[data-line="seats"]').textContent = money(seatCost);
+      lines.querySelector('[data-line="storage"]').textContent = money(storageCost);
+    }
     root.querySelector('#pv-estimate-cta').href = `/book-demo/?seats=${seats}&storage=${storage}`;
     root.querySelector('[data-change="seats:-1"]').disabled = seats <= 3;
     root.querySelector('[data-change="storage:-1"]').disabled = storageBlocks <= 0;
