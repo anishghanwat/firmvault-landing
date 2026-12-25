@@ -28,11 +28,10 @@ a.fv-chip{display:inline-flex;align-items:center;text-decoration:none}
 .cv-billing .pv-billing-rules{margin:8px 0 32px}
 
 .cv-close{background:var(--fv-green-dark);color:var(--fv-white);padding-block:72px}
-.cv-close .container{display:flex;align-items:center;justify-content:space-between;gap:40px}
-.cv-close h2{color:inherit;margin:0;font-size:clamp(32px,4vw,48px);line-height:1.1;text-wrap:balance}
-.cv-close p{margin:14px 0 0;font-size:18px;line-height:1.55}
-.cv-close .button.cv-close-button{background:var(--fv-white);border-color:var(--fv-white);color:var(--fv-green-dark);flex:none}
-.cv-close .button.cv-close-button:hover{background:var(--fv-hover-solid);border-color:var(--fv-hover-solid);color:var(--fv-green-dark)}
+.cv-close .container{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);align-items:center;gap:64px}
+.booking-panel.cv-form{grid-area:auto;color:var(--fv-text);border:0}
+.cv-close-copy h2{color:inherit;margin:0;font-size:clamp(32px,4vw,48px);line-height:1.1;text-wrap:balance}
+.cv-close-copy p{margin:14px 0 0;font-size:18px;line-height:1.55}
 
 .cv-sticky{display:none}
 @media(max-width:760px){
@@ -43,7 +42,6 @@ a.fv-chip{display:inline-flex;align-items:center;text-decoration:none}
   .cv-steps{grid-template-columns:minmax(0,1fr);gap:24px}
   .cv-start{margin-top:56px}
   .cv-close{padding-block:56px}
-  .cv-close .container{flex-direction:column;align-items:flex-start;gap:28px}
 }
 
 /* Booking page */
@@ -102,3 +100,46 @@ body .fv-chip.cv-start-chip:hover{background:var(--fv-green-dark)}
   .cv-steps{gap:18px}
   .cv-steps li{padding-top:14px}
 }
+
+/* Closing form */
+body .booking-panel.cv-form{background-color:var(--fv-white);padding:32px}
+.cv-form #demo-form{margin-top:0}
+.cv-form .cv-plan:not([hidden]){margin:0 0 18px}
+.cv-form .cv-success{margin-top:0}
+@media(max-width:900px){.cv-close .container{grid-template-columns:minmax(0,1fr);gap:32px}.cv-form{max-width:560px}}
+@media(max-width:600px){body .booking-panel.cv-form{padding:24px 20px}}
+.cv-time{border:0;margin:0 0 20px;padding:0;min-width:0}
+.cv-time legend{font-size:15px;font-weight:600;line-height:1.5;margin-bottom:8px}
+.cv-time .optional{font-weight:400;font-size:12px;color:var(--fv-muted)}
+.cv-time>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cv-time label{position:relative;display:block}
+.cv-time input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.cv-time label span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--fv-border);border-radius:var(--fv-radius-3);font-size:15px}
+.cv-time input:hover+span{background:var(--fv-hover)}
+.cv-time input:checked+span{background:var(--fv-green);border-color:var(--fv-green);color:var(--fv-white);font-weight:600}
+.cv-time input:focus-visible+span{outline:2px solid var(--fv-green);outline-offset:2px}
+
+/* Hero drawing: one 12-second story. A file arrives on WhatsApp, is filed, then is found.
+   Email and the filed documents are there from the first frame. */
+.hv-layer-r{display:none}
+.hv-layer-s{display:flex}
+@media(prefers-reduced-motion:no-preference){
+  .hv-e1,.hv-e2,.hv-e3,.hv-e4,.hv-e5,.hv-layer-s,.hv-s1,.hv-l2,.hv-l3{animation:none}
+  .hv-l1{animation:none;opacity:1}
+  .hv-s2{animation:cv-s2 12s ease-in-out infinite}
+  .hv-s4{animation:cv-s4 12s ease-in-out infinite}
+  .hv-d1{animation:cv-d1 12s ease-in-out infinite}
+  .hv-d2,.hv-d3,.hv-d4{animation:cv-chips 12s ease-in-out infinite}
+  .hv-state-flip .hv-pend{animation:cv-pend 12s linear infinite}
+  .hv-state-flip .hv-done{animation:cv-done 12s linear infinite}
+  .hv-typed{animation:cv-type 12s steps(11,end) infinite}
+  .hv-search+.hv-row,.hv-search+.hv-row+.hv-row{animation:cv-dim 12s ease-in-out infinite}
+}
+@keyframes cv-s2{0%,6%{opacity:0;transform:translateY(5px)}8%,95%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
+@keyframes cv-d1{0%,15%{opacity:0;transform:translateY(5px)}17%,95%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
+@keyframes cv-chips{0%,26%{opacity:0;transform:translateY(5px)}28%,95%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
+@keyframes cv-s4{0%,33%{opacity:0;transform:translateY(5px)}35%,95%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
+@keyframes cv-pend{0%,33%{opacity:1}35%,100%{opacity:0}}
+@keyframes cv-done{0%,33%{opacity:0}35%,100%{opacity:1}}
+@keyframes cv-type{0%,46%{width:0}58%,95%{width:11ch}98%,100%{width:0}}
+@keyframes cv-dim{0%,58%{opacity:1}61%,95%{opacity:.25}98%,100%{opacity:1}}

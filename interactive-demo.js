@@ -23,6 +23,8 @@
       sentFile: null,
       meta: null,
       sheetOpen: false,
+      leadPhone: '',
+      leadDone: false,
     };
     let messageCounter = 0;
     let runId = 0;
@@ -199,8 +201,9 @@
         sample.dataset.fvSample = '';
         chips.append(sample, createElement('span', 'fv-hint', 'or tap + to attach your own'));
       } else if (state.step === 'done') {
-        const book = createElement('a', 'fv-chip', 'Book a demo');
-        book.href = '/book-demo/';
+        if (state.leadPhone) return;
+        const book = createElement('a', 'fv-chip', 'Use the form instead');
+        book.href = '#book';
         book.dataset.cta = 'chat-complete';
         chips.append(book);
       } else if (state.step === 'choice' || state.step === 'link') {
@@ -219,7 +222,10 @@
       );
       messageInput.readOnly = state.busy;
       messageInput.placeholder =
-        state.step === 'await_file' ? 'Attach a document, then send' : 'Message';
+        state.step === 'await_file' ? 'Attach a document, then send'
+        : state.step === 'done' && !state.leadPhone ? 'Your WhatsApp number'
+        : state.step === 'done' && !state.leadDone ? 'Your name and firm' : 'Message';
+      messageInput.inputMode = state.step === 'done' && !state.leadPhone ? 'tel' : 'text';
       stagedStrip.hidden = !state.stagedFile;
       if (state.stagedFile) {
         root.querySelector('[data-fv-staged-name]').textContent = state.stagedFile.name;
@@ -305,6 +311,8 @@
       state.sentFile = null;
       state.meta = null;
       state.sheetOpen = false;
+      state.leadPhone = '';
+      state.leadDone = false;
       activeLinkMessageId = null;
       fileInput.value = '';
       messageInput.value = '';
@@ -378,10 +386,16 @@
           text:
             '✓ Document retrieved. Access logged.\n' +
             'That’s the full loop: forward, file, find, retrieve.\n' +
-            'Tap the file above to download it, or book a demo to see it with your firm.',
+            'Tap the file above to download it.',
         },
         600,
       );
+      if (!completed) return;
+      completed = await bot({
+        text:
+          'That was the demo. Want this for your firm?\n' +
+          'Type your WhatsApp number and we’ll contact you to arrange a 15-minute walkthrough. Your number goes to the FirmVault team.',
+      }, 900);
       if (completed) setStep('done');
     }
 
@@ -455,10 +469,50 @@
       } else if (state.step === 'choice' || state.step === 'link') {
         await bot({ text: 'Please use the buttons above to continue.' });
       } else if (state.step === 'done') {
-        await bot({
-          text: 'Tap the file above to download it, or restart the demo.',
-        });
+        await handleLead(text);
       }
+    }
+
+    // The one part of the chat that is real: it sends the number to the team.
+    async function deliver(lead) {
+      const expectedRun = runId;
+      state.busy = true;
+      render();
+      let sent = true;
+      try { await window.fvSendLead({ ...lead, source: 'chat' }); }
+      catch (error) { console.error('Could not send the number from the chat.', error); sent = false; }
+      if (disposed || expectedRun !== runId) return null;
+      state.busy = false;
+      render();
+      return sent;
+    }
+
+    async function handleLead(text) {
+      if (state.leadDone) {
+        await bot({ text: 'Thanks, we have your details. We’ll be in touch.' });
+        return;
+      }
+      if (state.leadPhone) {
+        const sent = await deliver({ phone: state.leadPhone, note: text });
+        if (sent === null) return;
+        state.leadDone = true;
+        await bot({ text: sent ? 'Thank you. We’ll be in touch to arrange your walkthrough.' : 'We couldn’t add that, but we do have your number. We’ll be in touch.' }, 300);
+        return;
+      }
+      const phone = (text.match(/\+?\d[\d\s()-]{8,18}\d/) || [''])[0];
+      const digits = phone.replace(/\D/g, '').length;
+      if (digits < 10 || digits > 15) {
+        await bot({ text: 'Please type a full WhatsApp number, with at least 10 digits.' }, 400);
+        return;
+      }
+      const sent = await deliver({ phone });
+      if (sent === null) return;
+      if (!sent) {
+        await bot({ text: 'Sorry, that didn’t send. Please tap “Use the form instead” below.' }, 300);
+        return;
+      }
+      state.leadPhone = phone;
+      await bot({ text: `Got it. We’ll contact you on ${phone}.\nWhat’s your name and firm? It helps us prepare.` }, 300);
     }
 
     function openSheet(messageId) {

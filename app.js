@@ -51,27 +51,55 @@
   }
 
   const track = (event, data = {}) => { (window.dataLayer = window.dataLayer || []).push({ event, ...data }); };
+  // One way to deliver a lead, shared by the forms and the chat demo.
+  async function sendLead(lead) {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), 12000);
+    try {
+      const response = await fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead), signal: abort.signal });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) throw new Error(`Demo request failed: ${response.status}`);
+      track('demo_request_sent', { lead_source: lead.source, practice: lead.type || 'not given' });
+    } catch (error) {
+      track('demo_request_failed', { lead_source: lead.source });
+      throw error;
+    } finally { clearTimeout(timer); }
+  }
+  window.fvSendLead = sendLead;
+
   const form = $('#demo-form');
   const trialEnquiry = location.hash === '#trial-enquiry';
 
   // The pricing calculator links here with the plan the visitor chose.
   let plan = '';
-  if (form) {
-    const query = new URLSearchParams(location.search);
-    const seats = Number(query.get('seats')), storage = Number(query.get('storage'));
+  function choosePlan(seats, storage) {
     const blocks = (storage - 20) / 50;
     if (Number.isInteger(seats) && seats >= 3 && seats <= 999 && Number.isInteger(blocks) && blocks >= 0 && blocks <= 999) {
       const total = 999 + (seats - 3) * 499 + blocks * 499;
       plan = `${seats} seats, ${storage}GB, ₹${total.toLocaleString('en-IN')} a month excluding GST`;
       $('#demo-plan').textContent = `Your plan: ${plan}`;
       $('#demo-plan').hidden = false;
+      return true;
     }
+    return false;
+  }
+  if (form) {
+    const query = new URLSearchParams(location.search);
+    choosePlan(Number(query.get('seats')), Number(query.get('storage')));
+    // On the homepage the form is on the same page, so keep the visitor there.
+    $('#pv-estimate-cta')?.addEventListener('click', event => {
+      const chosen = new URL(event.currentTarget.href).searchParams;
+      if (form.hidden || !choosePlan(Number(chosen.get('seats')), Number(chosen.get('storage')))) return;
+      event.preventDefault();
+      location.hash = 'book';
+      $('#book').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    });
   }
 
   // If the request can't be delivered, hand the visitor a ready-made email instead of losing them.
   function showEmailFallback(lead) {
     const subject = `FirmVault ${trialEnquiry ? 'free-trial' : 'demo'} enquiry — ${lead.firm.replace(/[\r\n]/g, ' ')}`;
-    const details = [['Name', lead.name], ['Firm', lead.firm], ['WhatsApp', lead.phone], ['Email', lead.email], ['Practice', lead.type], ['Plan', lead.plan]]
+    const details = [['Name', lead.name], ['Firm', lead.firm], ['WhatsApp', lead.phone], ['Email', lead.email], ['Practice', lead.type], ['Best time to call', lead.time], ['Plan', lead.plan]]
       .filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`).join('\n');
     const body = `Hello FirmVault team,\n\n${trialEnquiry ? "I'd like to discuss a free trial and a 15-minute walkthrough for our firm." : "I'd like to arrange a demo for our firm."}\n\n${details}\n\nPlease contact me to coordinate a suitable time.\n\nThank you,\n${lead.name}`;
     $('#email-copy').value = `To: contact@nexosk.in\nSubject: ${subject}\n\n${body}`;
@@ -85,7 +113,7 @@
     event.preventDefault();
     const data = new FormData(form);
     const value = key => String(data.get(key) || '').trim();
-    const lead = { name: value('name'), firm: value('firm'), phone: value('phone'), email: value('email'), type: value('type'), website: value('website'), plan, enquiry: trialEnquiry ? 'free trial' : 'demo' };
+    const lead = { name: value('name'), firm: value('firm'), phone: value('phone'), email: value('email'), type: value('type'), time: value('time'), website: value('website'), source: $('#book') ? 'homepage form' : 'booking page', plan, enquiry: trialEnquiry ? 'free trial' : 'demo' };
     const digits = lead.phone.replace(/\D/g, '').length;
     const problem = !lead.name ? ['#demo-name', 'Please enter your name.']
       : !lead.firm ? ['#demo-firm', 'Please enter your firm’s name.']
@@ -101,24 +129,17 @@
     submit.disabled = true;
     submit.setAttribute('aria-busy', 'true');
     $('#email-fallback').hidden = true;
-    const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(), 12000);
     try {
-      const response = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead), signal: abort.signal });
-      const result = await response.json();
-      if (!response.ok || result.ok !== true) throw new Error(`Demo request failed: ${response.status}`);
-      track('demo_request_sent', { practice: lead.type || 'not given' });
+      await sendLead(lead);
       form.hidden = true;
       $('#demo-plan').hidden = true;
-      $('#demo-success-text').textContent = `Thank you, ${lead.name}. We’ll contact you on ${lead.phone} to arrange a time.`;
+      $('#demo-success-text').textContent = `Thank you, ${lead.name}. We’ll contact you on ${lead.phone} to arrange a time.${lead.time ? ` We’ll aim for the ${lead.time.toLowerCase()}.` : ''}`;
       $('#demo-success').hidden = false;
       $('#demo-success').focus();
     } catch (error) {
       console.error(error);
-      track('demo_request_failed');
       showEmailFallback(lead);
     } finally {
-      clearTimeout(timer);
       submit.disabled = false;
       submit.removeAttribute('aria-busy');
     }
