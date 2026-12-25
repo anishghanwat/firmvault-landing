@@ -1,6 +1,7 @@
 (() => {
   const video = document.querySelector('#firmvault-video');
   const screen = document.querySelector('.film-screen');
+  const play = document.querySelector('.film-play');
   const toggle = document.querySelector('.film-preview-toggle');
   const status = document.querySelector('.film-status');
   if (!video || !screen || !toggle) return;
@@ -35,9 +36,8 @@
     if (!preview) return;
     preview = false;
     updateToggle();
-    video.removeAttribute('role');
-    video.removeAttribute('tabindex');
-    video.setAttribute('aria-label', 'FirmVault explainer film');
+    if (play) play.hidden = true;
+    (window.dataLayer = window.dataLayer || []).push({ event: 'film_play' });
     video.loop = false;
     video.controls = true;
     video.muted = false;
@@ -52,12 +52,6 @@
     }
   }
   screen.addEventListener('click', () => { if (preview) playFilm(); });
-  video.addEventListener('keydown', event => {
-    if (preview && (event.key === 'Enter' || event.key === ' ')) {
-      event.preventDefault();
-      playFilm();
-    }
-  });
   toggle.addEventListener('click', () => {
     held = reduced.matches ? !video.paused : !held;
     updateToggle();
@@ -67,6 +61,7 @@
   video.addEventListener('pause', updateToggle);
   video.addEventListener('error', () => {
     preview = false; updateToggle();
+    if (play) play.hidden = true;
     video.controls = true;
     status.classList.remove('sr-only');
     status.textContent = 'The film could not load. Please try again in a moment.';

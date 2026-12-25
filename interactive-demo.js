@@ -151,7 +151,7 @@
           createElement(
             'div',
             'fv-pill',
-            'Say hi to start. Tap “Hi” below or type it yourself.',
+            'This is a live demo. File a sample document to start, or say hi.',
           ),
         );
       } else {
@@ -175,10 +175,13 @@
       chips.replaceChildren();
       if (state.busy) return;
       if (state.step === 'start') {
+        const quick = createElement('button', 'fv-chip cv-start-chip', 'File a sample document');
+        quick.type = 'button';
+        quick.dataset.fvSample = '';
         const hi = createElement('button', 'fv-chip', 'Hi');
         hi.type = 'button';
         hi.dataset.fvChip = 'Hi';
-        chips.append(hi);
+        chips.append(quick, hi);
       } else if (state.step === 'filed') {
         const find = createElement('button', 'fv-chip', 'Find');
         find.type = 'button';
@@ -615,7 +618,8 @@
     }
 
     function sendSample() {
-      if (state.busy || state.step !== 'await_file') return;
+      if (state.busy || (state.step !== 'await_file' && state.step !== 'start')) return;
+      if (state.step === 'start') setStep('await_file');
       state.stagedFile = sampleFile();
       safeSend('');
     }
