@@ -7,6 +7,8 @@
   if (!video || !screen || !toggle) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let inView = false, preview = true, held = false, pending = false;
+  // Phones get the square film, which keeps its text readable.
+  if (matchMedia('(max-width: 760px)').matches && video.dataset.smallPoster) video.poster = video.dataset.smallPoster;
   video.controls = false;
   video.muted = true;
   video.loop = true;
