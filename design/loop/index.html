@@ -2,11 +2,11 @@
 <!-- Source of /assets/firmvault-loop.mp4. Open it to preview; run render.js to export. Needs the Inter font. -->
 <style>
 *{box-sizing:border-box;margin:0}
-body{width:1024px;height:960px;overflow:hidden;background:#f4f4f5;color:#0b0b0d;font:15.5px/1.32 Inter,sans-serif}
+body{width:720px;height:960px;overflow:hidden;background:#f4f4f5;color:#0b0b0d;font:15.5px/1.32 Inter,sans-serif}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #stage{position:absolute;inset:0;background:#f4f4f5}
 #cam{position:absolute;left:0;top:0;width:424px;height:880px;transform-origin:0 0}
-.phone{position:absolute;inset:0;border-radius:70px;background:#0b0b0d;border:3.5px solid #b9babf;box-shadow:0 0 0 1px #8f9096,0 34px 60px -18px rgb(11 11 13/.28),0 8px 20px rgb(11 11 13/.1)}
+.phone{position:absolute;inset:0;border-radius:70px;background:#0b0b0d;border:3.5px solid #b9babf;box-shadow:0 0 0 1px #8f9096,0 18px 28px -14px rgb(11 11 13/.3),0 4px 10px rgb(11 11 13/.08)}
 .btn{position:absolute;width:4px;border-radius:2px;background:#a3a4aa}
 .screen{position:absolute;inset:15px;border-radius:55px;overflow:hidden;background:#f3f3f3}
 .abs{position:absolute;inset:0}
@@ -117,9 +117,10 @@ $('#chips').innerHTML=chips.map((c,i)=>`<div class="chip" style="top:${470+i*56}
 
 const clamp=x=>Math.min(1,Math.max(0,x)), io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, out=x=>1-Math.pow(1-x,3);
 const p=(t,a,b,e=io)=>e(clamp((t-a)/(b-a)));
-// Camera: time, scale, then the phone's left and top in the frame
-const CAM=[[0,1.32,215,-245],[.35,1.32,215,-245],[1,1,300,40],[3.6,1,300,40],[4.25,1.36,215,-300],[7,1.4,190,-335],[7.9,1.36,115,-310],[11.5,1.33,100,-292]];
-function cam(t){let i=0;while(i<CAM.length-2&&t>=CAM[i+1][0])i++;const a=CAM[i],b=CAM[i+1],k=i==4||i==6?clamp((t-a[0])/(b[0]-a[0])):io(clamp((t-a[0])/(b[0]-a[0])));return[1,2,3].map(j=>a[j]+(b[j]-a[j])*k)}
+// Camera: time, scale, then the phone's left and top in the frame.
+// The whole phone stays in view. It only moves aside to make room for the labels.
+const CAM=[[0,1,148,30],[7.45,1,148,30],[8.15,1,62,30],[11.5,1,62,30]];
+function cam(t){let i=0;while(i<CAM.length-2&&t>=CAM[i+1][0])i++;const a=CAM[i],b=CAM[i+1],k=io(clamp((t-a[0])/(b[0]-a[0])));return[1,2,3].map(j=>a[j]+(b[j]-a[j])*k)}
 const mid=(el)=>{const c=$('#cam').getBoundingClientRect(),r=el.getBoundingClientRect(),s=c.width/424;return[(r.left+r.width/2-c.left)/s,(r.top+r.height/2-c.top)/s]};
 window.DURATION=11.5;
 window.seek=t=>{
