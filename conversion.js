@@ -12,6 +12,12 @@
     }
   });
 
+  // Long tables that fold away on phones and stay open on wider screens.
+  const wide = matchMedia('(min-width: 601px)');
+  const fold = () => document.querySelectorAll('[data-open-wide]').forEach(details => { details.open = wide.matches; });
+  fold();
+  wide.addEventListener('change', fold);
+
   const bar = document.querySelector('#cv-sticky');
   if (!bar || !('IntersectionObserver' in window)) return;
   // Hide the bar wherever another demo button, or the chat it would cover, is on screen.

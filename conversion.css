@@ -194,3 +194,66 @@ body .booking-panel.cv-form{background-color:var(--fv-white);padding:32px}
 .cf-fail{margin:18px 0 0;padding:12px 14px;border:1px solid var(--fv-error);border-radius:var(--fv-radius-3);color:var(--fv-error);font-size:15px;line-height:1.5}
 .cf-fail[hidden]{display:none}
 .cf-fix button{padding:0}
+
+/* Cards, each with the part of the product it describes. Homepage and CA firms page. */
+.hf-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
+.hf-card{grid-column:span 5;display:flex;flex-direction:column;gap:28px;padding:32px;border-radius:var(--fv-radius-1);background:var(--fv-hover-solid)}
+.hf-card.hf-wide{grid-column:span 7}
+.hf-card h3{margin:0;font-size:26px;font-weight:600;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+.hf-card .hf-text p{margin:12px 0 0;max-width:52ch;text-wrap:pretty;font-size:17px;line-height:1.55;color:var(--fv-muted)}
+.hf-art{flex:1;display:flex;align-items:center;font-size:15px;line-height:1.4}
+.hf-panel{flex:1;min-width:0;padding:20px;border-radius:var(--fv-radius-2);background:var(--fv-white)}
+.hf-in ul{flex:none;width:130px;margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.hf-in li{padding:12px 16px;border-radius:var(--fv-radius-3);background:var(--fv-green-dark);color:var(--fv-white);font-weight:600}
+.hf-in svg{flex:none;width:56px;height:156px;fill:none;stroke:var(--fv-green);stroke-width:2}
+.hf-in .hf-panel>*{display:block;padding:9px 0;border-bottom:1px solid var(--fv-border);overflow-wrap:anywhere}
+.hf-in .hf-panel>:last-child{border:0}
+.hf-form{display:grid;gap:6px}
+.hf-form>span{color:var(--fv-muted);font-size:14px}
+.hf-form>b{margin-bottom:8px;padding:10px 14px;border:1px solid var(--fv-border);border-radius:var(--fv-radius-3);font-weight:500}
+.hf-form div{display:flex;gap:8px;margin-bottom:8px}
+.hf-form i{padding:7px 14px;border:1px solid var(--fv-border);border-radius:var(--fv-radius-pill);font-style:normal}
+.hf-form i.on{border-color:var(--fv-green);background:var(--fv-green);color:var(--fv-white)}
+table.hf-access{display:table;border-collapse:separate;border-spacing:0;text-align:center}
+.hf-access th,.hf-access td{padding:12px 4px;font-weight:600;border-top:1px solid var(--fv-border)}
+.hf-access tr:first-child>*{border:0;font-weight:400;color:var(--fv-muted)}
+.hf-access th:first-child{text-align:left}
+.hf-access small{display:block;font-size:13px;font-weight:400;color:var(--fv-muted)}
+.hf-dark{background:var(--fv-green-dark);color:var(--fv-white)}
+.hf-dark .hf-panel{color:var(--fv-text)}
+.hf-card.hf-dark h3{font-size:32px}
+.hf-card.hf-dark .hf-text p{color:inherit}
+.hf-leave{margin:0;padding-top:20px;border-top:1px solid rgb(244 244 245/.25);font-size:17px;line-height:1.5}
+.hf-leave strong{display:block;font-size:20px}
+.hf-log strong{display:block;padding:14px 0 6px;color:var(--fv-muted);font-size:14px;font-weight:600}
+.hf-log strong:first-child{padding-top:0}
+.hf-log p{display:flex;gap:14px;margin:0;padding:10px 0;border-top:1px solid var(--fv-border)}
+.hf-log time{flex:none;color:var(--fv-muted);font-variant-numeric:tabular-nums}
+.hf-log span{min-width:0;overflow-wrap:anywhere}
+.hf-access td.y::before{content:'';display:block;width:20px;height:20px;margin:auto;border-radius:50%;background:var(--fv-green)}
+.hf-access td:not(.y):not(:first-child)::before{content:'';display:block;width:12px;height:2px;margin:auto;background:var(--fv-border)}
+/* Pricing: one main button, the calculator's is second */
+#pricing .pv-pricing-layout .pv-base-card{background:var(--fv-green-dark)!important;border-color:var(--fv-green-dark);color:var(--fv-white)}
+#pricing .pv-base-card :is(h3,p,span,strong,li,a.cv-text-link){color:inherit}
+#pricing .pv-base-card .pv-icon{stroke:currentColor;color:inherit}
+#pricing .pv-base-card .pv-included,#pricing .pv-base-card .pv-included>div{border-color:rgb(244 244 245/.3)}
+#pricing .pv-base-card .pv-book-button{background:var(--fv-white);color:var(--fv-green-dark)}
+#pricing .pv-base-card .pv-book-button:hover{background:var(--fv-hover-solid)}
+#pricing .cv-estimate-cta{background:none;border:1px solid var(--fv-green);color:var(--fv-green)}
+#pricing .cv-estimate-cta:hover{background:var(--fv-green);color:var(--fv-white)}
+#pricing :is(.pv-addon-copy p){font-size:14px}
+.hf-form div{flex-wrap:wrap}
+@media(max-width:900px){
+  .hf-card,.hf-card.hf-wide{grid-column:1/-1}
+}
+@media(max-width:600px){
+  .hf-grid{gap:14px}
+  .hf-card{gap:22px;padding:24px 18px 18px}
+  .hf-card h3{font-size:23px}
+  .hf-panel{padding:14px}
+  .hf-card.hf-dark h3{font-size:27px}
+  .hf-in ul{width:98px}
+  .hf-in li{padding:10px 12px}
+  .hf-in svg{width:26px;height:140px}
+  .hf-in .hf-panel>*{font-size:14px}
+}
