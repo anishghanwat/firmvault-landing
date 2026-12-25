@@ -18,7 +18,7 @@ Use a separate database for preview deployments, so test requests don't mix with
 
 The form has two steps. Step one (name and mobile) is saved and posted as "request started". Step two adds the firm and email to the same row and posts again with the same lead ID.
 
-- If the request can't be saved, or `DB` is missing, the visitor is offered a ready-made email instead.
+- If the request can't be saved, or `DB` is missing, the page tries once more, then asks the visitor to try again. Their details stay in the form.
 - If Slack fails, the request stays saved. It is sent again after the next request that does reach Slack.
 
 Useful queries for the database Console:
