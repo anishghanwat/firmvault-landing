@@ -1,34 +1,27 @@
 /* Homepage only. Loads after conversion.css and uses the design tokens. */
 .section-space{padding-block:104px}
 
-/* Hero: the answer to "find any client document", large enough to read */
-#fv-hero .hero-grid{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:56px;padding-block:44px 24px;align-items:center}
+/* Hero: dark, so the product loop sits in the page instead of a box */
+.flow-bg:has(>#fv-hero){background:#050808}
+#fv-hero{color:var(--fv-white)}
+#fv-hero .hero-grid{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:32px;padding-block:20px;align-items:center}
+#fv-hero .hero-copy h1{color:var(--fv-white)}
+#fv-hero .hero-copy h1 .accent{color:#35c08c}
+#fv-hero .hero-order path{stroke:#35c08c}
+#fv-hero .hero-description,#fv-hero .hero-audience{color:color-mix(in srgb,var(--fv-white) 78%,var(--fv-black))}
+#fv-hero .hero-audience strong{color:var(--fv-white)}
+#fv-hero .hero-actions>a.cv-hero-trial:not(.hero-primary){border-color:rgb(244 244 245/.5);color:var(--fv-white)}
+#fv-hero .hero-actions>a.cv-hero-trial:not(.hero-primary):hover{background:var(--fv-white);color:var(--fv-black)}
+#fv-hero .hero-actions>a.hero-primary{background:var(--fv-white)!important;color:var(--fv-green-dark)!important}
+#fv-hero .hero-actions>a.hero-primary:hover{background:var(--fv-hover-solid)!important}
+#fv-hero .hero-actions a:focus-visible,.hl-toggle:focus-visible{outline:3px solid var(--fv-white);outline-offset:3px}
 #fv-hero .hero-visual{width:100%;max-width:none;margin:0}
-.hx{position:relative;height:580px;overflow:hidden;border-radius:var(--fv-radius-1);background:var(--fv-green-dark);font-size:14px;line-height:1.4;color:var(--fv-text)}
-.hx b,.hx strong{font-weight:600}
-.hx i{flex:none;display:grid;place-items:center;width:34px;height:40px;border-radius:var(--fv-radius-4);background:var(--fv-green);color:var(--fv-white);font-style:normal;font-size:11px;font-weight:700}
-.hx-vault{position:absolute;left:36px;top:36px;width:600px;height:470px;padding:0 24px;border-radius:var(--fv-radius-2);background:var(--fv-white)}
-.hx-top{display:flex;align-items:center;gap:22px;height:64px;color:var(--fv-muted)}
-.hx-top strong{margin-right:auto;font-size:19px;color:var(--fv-text)}
-.hx-find{display:flex;align-items:center;height:46px;margin-bottom:10px;padding:0 16px;border:2px solid var(--fv-green);border-radius:var(--fv-radius-3);font-size:16px}
-.hx-row{display:flex;align-items:center;gap:14px;padding:13px 12px;margin-inline:-12px;border-bottom:1px solid var(--fv-border)}
-.hx-row div{flex:1;min-width:0}
-.hx-row b,.hx-row span{display:block;white-space:nowrap}
-.hx-row b{font-size:15px}
-.hx-row span,.hx-row em{color:var(--fv-muted);font-style:normal}
-.hx-row.is-hit{border:0;border-radius:var(--fv-radius-3);background:color-mix(in srgb,var(--fv-green) 14%,var(--fv-white))}
-.hx-phone{position:absolute;right:28px;bottom:28px;width:292px;overflow:hidden;border:6px solid var(--fv-black);border-radius:30px;background:var(--fv-hover-solid)}
-.hx-bar{display:flex;align-items:center;gap:10px;height:54px;padding:0 16px;background:var(--fv-green);color:var(--fv-white);font-size:16px}
-.hx-bar .fv-symbol{width:20px;height:20px;background:currentColor}
-.hx-chat{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:16px 12px 20px}
-.hx-chat p{margin:0;padding:9px 13px;border-radius:14px 14px 14px 4px;background:var(--fv-white);font-size:15px;line-height:1.5}
-.hx-chat .hx-out{align-self:flex-end;border-radius:14px 14px 4px 14px;background:var(--fv-green-dark);color:var(--fv-white)}
-.hx-chat .hx-file{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;font-size:14px}
-@media(prefers-reduced-motion:no-preference){
-  .hx-1,.hx-2,.hx-3,.hx-4{animation:hx-in .45s ease-out both}
-  .hx-1{animation-delay:.3s}.hx-2{animation-delay:.9s}.hx-3{animation-delay:1.7s}.hx-4{animation-delay:2.3s}
-}
-@keyframes hx-in{from{opacity:0;transform:translateY(10px)}}
+.hl{position:relative}
+.hl video{display:block;width:100%;height:auto;aspect-ratio:16/15;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 96%,transparent),linear-gradient(transparent,#000 7%,#000 90%,transparent);mask-composite:intersect}
+.hl-toggle{position:absolute;right:0;bottom:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid rgb(244 244 245/.3);border-radius:50%;background:rgb(11 11 13/.6);color:var(--fv-white);cursor:pointer}
+.hl-toggle[hidden]{display:none}
+.hl-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hl-toggle:not(.is-paused) .hl-play,.hl-toggle.is-paused .hl-pause{display:none}
 
 /* Sections alternate so the page has a rhythm */
 .chat-workflow{background:var(--fv-hover-solid)}
@@ -116,11 +109,10 @@ table.hf-access{display:table;border-collapse:separate;border-spacing:0;text-ali
 .hc-steps strong{padding-top:5px}
 .hc-steps span{margin-top:4px;color:inherit}
 
-@media(max-width:1180px){.hx-row em{display:none}}
 @media(max-width:900px){
   .section-space{padding-block:76px}
   #fv-hero .hero-grid{grid-template-columns:minmax(0,1fr);gap:28px;padding-block:36px 48px}
-  #fv-hero .hero-visual{order:9;max-width:680px;margin-inline:auto}
+  #fv-hero .hero-visual{order:9;max-width:620px;margin-inline:auto}
   .hf-card,.hf-card.hf-wide{grid-column:1/-1}
   .hu-grid{grid-template-columns:1fr 1fr;gap:40px 32px}
   .hu-main{grid-column:1/-1}
@@ -130,14 +122,8 @@ table.hf-access{display:table;border-collapse:separate;border-spacing:0;text-ali
 }
 @media(max-width:600px){
   .section-space{padding-block:60px}
-  #fv-hero .hero-grid{gap:0;padding-block:28px 36px}
-  .hx{height:505px;font-size:13px}
-  .hx-vault{left:16px;top:16px;width:420px;height:430px;padding:0 16px}
-  .hx-top{height:52px}
-  .hx-phone{right:14px;bottom:14px;width:264px}
-  .hx-bar{height:46px}
-  .hx-chat{gap:7px;padding:12px 10px 14px}
-  .hx-row{padding-block:10px}
+  #fv-hero .hero-grid{gap:0;padding-block:32px 24px}
+  #fv-hero .hero-visual{width:calc(100% + 32px);max-width:none;margin-inline:-16px}
   body .fv-card{height:440px}
   .cv-ways li{padding:11px 0}
   .hf-grid{gap:14px}
