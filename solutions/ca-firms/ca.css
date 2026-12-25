@@ -11,12 +11,11 @@
 
 .ca-days{padding-top:0}
 .ca-grid{margin-top:44px}
-.ca-talk{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.ca-talk p{margin:0;padding:10px 16px;max-width:88%;border:1px solid var(--fv-border);border-radius:16px 16px 16px 4px;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
-.ca-talk .ca-out{align-self:flex-end;border-color:var(--fv-green);border-radius:16px 16px 4px 16px;background:var(--fv-green);color:var(--fv-white)}
-.ca-talk .ca-keys{display:flex;gap:8px;padding:0;border:0;border-radius:0;color:var(--fv-green);font-weight:600}
-.ca-keys span{padding:7px 16px;border:1px solid var(--fv-green);border-radius:var(--fv-radius-3);font-size:15px}
-.ca-keys span:first-child{background:var(--fv-green);color:var(--fv-white)}
+.ca-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.ca-grid .wa{align-self:stretch}
+.ca-example{margin:18px 0 0;font-size:14px;color:var(--fv-muted)}
+.ca-grid .hf-dark .ca-leaver{align-self:stretch;display:flex;flex-direction:column;padding:28px 32px}
+.ca-grid .hf-dark .ca-leaver div{flex:1;align-items:center}
 .ca-leaver{margin:0;font-size:16px}
 .ca-leaver div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--fv-border)}
 .ca-leaver .ca-who{padding-top:0;border:0;font-size:18px;font-weight:600}
@@ -55,6 +54,8 @@
   .ca-side{grid-column:1/-1}
 }
 @media(max-width:600px){
+  .ca-grid .hf-dark .ca-leaver{padding:18px 20px}
+  .ca-pair{grid-template-columns:minmax(0,1fr)}
   .ca-plan-price{padding:28px 22px}
   .ca-plan-more{padding:26px 22px 14px}
   .ca-price-actions .button{width:100%}
@@ -65,7 +66,6 @@
   .ca-hero .hero-actions{margin-top:20px}
   .ca-grid{margin-top:28px}
   .ca-side{gap:14px}
-  .ca-talk p{max-width:94%;font-size:15px}
 }
 .ca-hero .ca-trial,.ca-price .ca-trial{background:transparent;color:var(--fv-green-dark);border:1px solid var(--fv-green);box-shadow:none}
 .ca-hero .ca-trial:hover,.ca-price .ca-trial:hover{background:var(--fv-green);color:var(--fv-white)}

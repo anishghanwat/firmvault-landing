@@ -48,15 +48,16 @@
 .hu-vault li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--fv-border)}
 .hu-vault small{flex:none;color:var(--fv-muted);font-size:15px}
 .hu-card p{margin:16px 0 0;color:var(--fv-muted);font-size:16px;line-height:1.5}
-.hu-card .hu-ask{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:14px}
-.hu-ask code{padding:9px 16px;border-radius:16px 16px 4px 16px;background:var(--fv-green);color:var(--fv-white);font:500 16px/1.4 var(--fv-font-body)}
+.hu-ask{display:flex;flex-direction:column;margin-top:12px;padding:14px;gap:8px;border-radius:var(--fv-radius-2);background:#efeae2 var(--whatsapp-wallpaper) center/420px}
+.hu-ask>span{align-self:center;padding:4px 11px;border-radius:9px;background:#fff;color:var(--fv-muted);font-size:13px}
+.hu-ask .wa-m p{margin:0;color:var(--fv-text)}
 .hu-card a{display:inline-flex;align-self:flex-start;align-items:center;min-height:44px;margin-top:auto;padding-top:12px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .hu-note{margin:16px 0 0;color:var(--fv-muted);font-size:14px}
 @media(min-width:601px) and (max-width:900px){
   .hu-grid .hu-card{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;grid-template-rows:auto auto 1fr auto}
   .hu-card h3{grid-column:1/-1}
   .hu-vault{grid-row:2/5}
-  .hu-card .hu-ask{margin-top:0}
+  .hu-ask{margin-top:0}
 }
 
 @media(max-width:900px){
@@ -88,7 +89,6 @@
   .hu-vault strong{margin-bottom:8px}
   .hu-vault li{padding:8px 0}
   .hu-card p{margin-top:12px}
-  .hu-card .hu-ask{flex-flow:row wrap;align-items:center;justify-content:space-between}
   .hu-card a{padding-top:4px}
 }
 
