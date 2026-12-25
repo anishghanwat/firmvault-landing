@@ -15,6 +15,7 @@
     root.querySelector('#pv-seat-cost').textContent = money(seatCost);
     root.querySelector('#pv-storage-cost').textContent = money(storageCost);
     root.querySelector('#pv-configuration').textContent = `${seats} seats · ${storage}GB storage`;
+    root.querySelector('#pv-estimate-cta').href = `/book-demo/?seats=${seats}&storage=${storage}`;
     root.querySelector('[data-change="seats:-1"]').disabled = seats <= 3;
     root.querySelector('[data-change="storage:-1"]').disabled = storageBlocks <= 0;
     root.querySelector('[data-change="seats:1"]').disabled = seats >= 999;

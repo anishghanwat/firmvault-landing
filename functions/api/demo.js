@@ -1,0 +1,45 @@
+// Cloudflare Pages Function: POST /api/demo
+// Sends each demo request to a Slack-compatible incoming webhook.
+// Set DEMO_WEBHOOK_URL as an encrypted variable in the Pages project settings.
+const LIMITS = { name: 100, firm: 150, phone: 20, email: 254, type: 60, plan: 120, enquiry: 20 };
+const reply = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+export async function onRequestPost({ request, env }) {
+  const origin = request.headers.get('Origin');
+  if (origin && origin !== new URL(request.url).origin) return reply(403, { ok: false });
+
+  let input;
+  try { input = await request.json(); } catch { return reply(400, { ok: false }); }
+  if (!input || typeof input !== 'object') return reply(400, { ok: false });
+  // Only bots fill in the hidden field. Answer as normal so they don't retry.
+  if (input.website) return reply(200, { ok: true });
+
+  const lead = {};
+  for (const [key, max] of Object.entries(LIMITS)) {
+    lead[key] = String(input[key] ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+  }
+  const digits = lead.phone.replace(/\D/g, '').length;
+  if (!lead.name || !lead.firm || digits < 10 || digits > 15) return reply(400, { ok: false });
+  if (!env.DEMO_WEBHOOK_URL) {
+    console.error('DEMO_WEBHOOK_URL is not set, so a demo request was not delivered.');
+    return reply(503, { ok: false });
+  }
+
+  const lines = [`New FirmVault ${lead.enquiry || 'demo'} request`, `Name: ${lead.name}`, `Firm: ${lead.firm}`, `WhatsApp: ${lead.phone}`];
+  if (lead.email) lines.push(`Email: ${lead.email}`);
+  if (lead.type) lines.push(`Practice: ${lead.type}`);
+  if (lead.plan) lines.push(`Plan: ${lead.plan}`);
+  try {
+    const sent = await fetch(env.DEMO_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: escape(lines.join('\n')) }),
+    });
+    if (!sent.ok) throw new Error(`Webhook answered ${sent.status}`);
+  } catch (error) {
+    console.error('Demo request was not delivered.', error);
+    return reply(502, { ok: false });
+  }
+  return reply(200, { ok: true });
+}

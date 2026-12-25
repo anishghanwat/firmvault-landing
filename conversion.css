@@ -1,0 +1,63 @@
+/* Conversion changes. Loads after styles.css and uses the design tokens. */
+#fv-hero .hero-copy h1{font-size:clamp(44px,4.7vw,68px);line-height:1.06}
+#fv-hero .hero-description{color:var(--fv-muted);font-size:19px;line-height:1.55;max-width:520px}
+#fv-hero .hero-audience{color:var(--fv-muted);font-size:14px;line-height:1.5}
+#fv-hero .hero-actions>a:not(.hero-primary){min-height:44px;color:var(--fv-green);text-decoration:underline;text-underline-offset:4px}
+#fv-hero .hero-actions .hero-primary{text-transform:capitalize;text-decoration:none}
+
+.workflow-intro .section-description{max-width:560px}
+#pricing .structure-header{margin-bottom:36px}
+#pricing .cv-estimate-cta{margin-top:22px}
+a.fv-chip{display:inline-flex;align-items:center;text-decoration:none}
+.fv-chips{align-items:center;flex-wrap:wrap}
+
+.cv-start{margin-top:72px}
+.cv-start h3{font-size:32px;line-height:1.2;letter-spacing:-.025em;margin:0}
+.cv-steps{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.cv-steps li{border-top:1px solid var(--fv-text);padding-top:18px}
+.cv-steps strong{display:block;font-size:19px;font-weight:600;line-height:1.35}
+.cv-steps span{display:block;margin-top:8px;font-size:16px;line-height:1.6;color:var(--fv-muted)}
+.cv-billing{margin-top:48px;border-block:1px solid var(--fv-border)}
+.cv-billing summary{display:flex;justify-content:space-between;align-items:center;min-height:60px;font-size:17px;font-weight:600;cursor:pointer;list-style:none}
+.cv-billing summary::-webkit-details-marker{display:none}
+.cv-billing summary::after{content:'+';color:var(--fv-green);font-size:22px;font-weight:400}
+.cv-billing[open] summary::after{content:'−'}
+.cv-billing .faq-plus{display:none}
+.cv-billing .pv-billing-rules{margin:8px 0 32px}
+
+.cv-close{background:var(--fv-green-dark);color:var(--fv-white);padding-block:72px}
+.cv-close .container{display:flex;align-items:center;justify-content:space-between;gap:40px}
+.cv-close h2{color:inherit;margin:0;font-size:clamp(32px,4vw,48px);line-height:1.1;text-wrap:balance}
+.cv-close p{margin:14px 0 0;font-size:18px;line-height:1.55}
+.cv-close .button.cv-close-button{background:var(--fv-white);border-color:var(--fv-white);color:var(--fv-green-dark);flex:none}
+.cv-close .button.cv-close-button:hover{background:var(--fv-hover-solid);border-color:var(--fv-hover-solid);color:var(--fv-green-dark)}
+
+.cv-sticky{display:none}
+@media(max-width:760px){
+  .cv-sticky:not([hidden]){position:fixed;inset:auto 0 0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 20px calc(10px + env(safe-area-inset-bottom));background:var(--fv-bg);border-top:1px solid var(--fv-border);font-size:14px}
+  .cv-sticky strong{font-size:18px}
+  #fv-hero .hero-copy h1{font-size:clamp(36px,10.4vw,52px)}
+  #fv-hero .hero-copy>.hero-description{font-size:17px;line-height:1.5}
+  .cv-steps{grid-template-columns:minmax(0,1fr);gap:24px}
+  .cv-start{margin-top:56px}
+  .cv-close{padding-block:56px}
+  .cv-close .container{flex-direction:column;align-items:flex-start;gap:28px}
+}
+
+/* Booking page */
+.cv-plan{margin:16px 0 0;font-size:15px;line-height:1.5;color:var(--fv-green-dark);font-weight:600}
+.cv-trap{position:absolute;left:-9999px}
+.form-row .optional{font-weight:400;color:var(--fv-muted)}
+.form-submit[aria-busy=true]{opacity:.65;cursor:progress}
+.booking-panel .form-privacy a{min-height:0;display:inline}
+.cv-success{margin-top:20px;outline:0}
+.cv-success h3{font-size:24px;margin:0 0 10px}
+.cv-success p{font-size:17px;line-height:1.6;margin:0 0 14px}
+#email-open{margin:14px 0}
+
+/* Keep the price beside the buttons on small screens, above the illustration. */
+@media(max-width:900px){
+  #fv-hero .hero-copy>.hero-actions{flex-direction:row;justify-content:center;align-items:center}
+  #fv-hero .hero-copy>.hero-audience{display:block;margin-inline:auto}
+}
+@media(max-width:600px){#fv-hero .hero-copy>.hero-audience{order:3;margin:12px auto 24px;font-size:14px}}

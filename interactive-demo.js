@@ -1,6 +1,7 @@
 (() => {
   const roots = document.querySelectorAll('[data-fv-demo]');
   const tagOptions = ['Agreement', 'GST', 'KYC', 'Bank statement', 'Notice'];
+  const SAMPLE_NAME = 'Sharma_GST_Sep.pdf';
 
   function initialize(root) {
     const section = root.closest('.chat-workflow');
@@ -189,7 +190,16 @@
         send.dataset.fvChip = 'Send 0';
         chips.append(send);
       } else if (state.step === 'await_file') {
-        chips.append(createElement('span', 'fv-hint', 'Tap + to attach a document from your device'));
+        if (state.stagedFile) return;
+        const sample = createElement('button', 'fv-chip', 'Use a sample file');
+        sample.type = 'button';
+        sample.dataset.fvSample = '';
+        chips.append(sample, createElement('span', 'fv-hint', 'or tap + to attach your own'));
+      } else if (state.step === 'done') {
+        const book = createElement('a', 'fv-chip', 'Book a demo');
+        book.href = '/book-demo/';
+        book.dataset.cta = 'chat-complete';
+        chips.append(book);
       } else if (state.step === 'choice' || state.step === 'link') {
         chips.append(createElement('span', 'fv-hint', 'Use the buttons in the chat above'));
       }
@@ -277,6 +287,7 @@
 
     function setStep(step) {
       state.step = step;
+      (window.dataLayer = window.dataLayer || []).push({ event: 'chat_demo_step', chat_step: step });
       render();
     }
 
@@ -364,7 +375,7 @@
           text:
             '✓ Document retrieved. Access logged.\n' +
             'That’s the full loop: forward, file, find, retrieve.\n' +
-            'Tap the file above to download it, or restart the demo.',
+            'Tap the file above to download it, or book a demo to see it with your firm.',
         },
         600,
       );
@@ -421,7 +432,7 @@
       addMessage('out', { text });
       if (state.step === 'start') {
         const completed = await bot({
-          text: 'Hi! Send me a document to file.\nTap + to attach one from your device.',
+          text: 'Hi! Send me a document to file.\nUse the sample file below, or tap + to attach your own.',
         });
         if (completed) setStep('await_file');
       } else if (state.step === 'filed') {
@@ -450,9 +461,10 @@
     function openSheet(messageId) {
       activeLinkMessageId = messageId;
       state.sheetOpen = true;
-      root.querySelector('[data-fv-client]').value = 'Nexosk';
-      root.querySelector('[data-fv-period]').value = 'FY27';
-      selectedTags = ['Agreement'];
+      const isSample = state.sentFile && state.sentFile.name === SAMPLE_NAME;
+      root.querySelector('[data-fv-client]').value = isSample ? 'Sharma Traders' : 'Nexosk';
+      root.querySelector('[data-fv-period]').value = isSample ? 'September 2026' : 'FY27';
+      selectedTags = [isSample ? 'GST' : 'Agreement'];
       renderTags();
       render();
       root.querySelector('[data-fv-client]').focus();
@@ -580,6 +592,34 @@
       }
     }
 
+    // Most visitors won't attach a client document to a website they've just met.
+    function sampleFile() {
+      const text = 'BT /F1 20 Tf 72 720 Td (FirmVault sample document) Tj ET';
+      const objects = [
+        '<</Type/Catalog/Pages 2 0 R>>',
+        '<</Type/Pages/Kids[3 0 R]/Count 1>>',
+        '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>',
+        `<</Length ${text.length}>>stream\n${text}\nendstream`,
+        '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>',
+      ];
+      let pdf = '%PDF-1.4\n';
+      const offsets = objects.map((object, index) => {
+        const offset = pdf.length;
+        pdf += `${index + 1} 0 obj${object}endobj\n`;
+        return offset;
+      });
+      const xref = pdf.length;
+      pdf += `xref\n0 6\n0000000000 65535 f \n${offsets.map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}`;
+      pdf += `trailer<</Size 6/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`;
+      return new File([pdf], SAMPLE_NAME, { type: 'application/pdf' });
+    }
+
+    function sendSample() {
+      if (state.busy || state.step !== 'await_file') return;
+      state.stagedFile = sampleFile();
+      safeSend('');
+    }
+
     function safeSend(text) {
       void send(text).catch((error) => console.error('Could not continue the demo.', error));
     }
@@ -644,6 +684,10 @@
       safeSend(text);
     });
     root.addEventListener('click', (event) => {
+      if (event.target.closest('[data-fv-sample]')) {
+        sendSample();
+        return;
+      }
       const chip = event.target.closest('[data-fv-chip]');
       if (chip && root.contains(chip)) {
         safeSend(chip.dataset.fvChip);

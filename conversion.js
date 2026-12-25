@@ -1,0 +1,18 @@
+// Homepage only: click tracking for every demo link, and the phone call-to-action bar.
+(() => {
+  document.addEventListener('click', event => {
+    const link = event.target.closest('[data-cta]');
+    if (link) (window.dataLayer = window.dataLayer || []).push({ event: 'cta_click', cta_location: link.dataset.cta });
+  });
+
+  const bar = document.querySelector('#cv-sticky');
+  if (!bar || !('IntersectionObserver' in window)) return;
+  // Hide the bar wherever another demo button, or the chat it would cover, is on screen.
+  const visible = new Set();
+  const targets = document.querySelectorAll('.hero-actions, .workflow-chat, .pv-book-button, .cv-close, .site-footer');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => visible[entry.isIntersecting ? 'add' : 'delete'](entry.target));
+    bar.hidden = visible.size > 0;
+  });
+  targets.forEach(target => observer.observe(target));
+})();

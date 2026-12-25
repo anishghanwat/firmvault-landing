@@ -50,30 +50,78 @@
     });
   }
 
+  const track = (event, data = {}) => { (window.dataLayer = window.dataLayer || []).push({ event, ...data }); };
   const form = $('#demo-form');
   const trialEnquiry = location.hash === '#trial-enquiry';
-  form?.addEventListener('submit', event => {
+
+  // The pricing calculator links here with the plan the visitor chose.
+  let plan = '';
+  if (form) {
+    const query = new URLSearchParams(location.search);
+    const seats = Number(query.get('seats')), storage = Number(query.get('storage'));
+    const blocks = (storage - 20) / 50;
+    if (Number.isInteger(seats) && seats >= 3 && seats <= 999 && Number.isInteger(blocks) && blocks >= 0 && blocks <= 999) {
+      const total = 999 + (seats - 3) * 499 + blocks * 499;
+      plan = `${seats} seats, ${storage}GB, ₹${total.toLocaleString('en-IN')} a month excluding GST`;
+      $('#demo-plan').textContent = `Your plan: ${plan}`;
+      $('#demo-plan').hidden = false;
+    }
+  }
+
+  // If the request can't be delivered, hand the visitor a ready-made email instead of losing them.
+  function showEmailFallback(lead) {
+    const subject = `FirmVault ${trialEnquiry ? 'free-trial' : 'demo'} enquiry — ${lead.firm.replace(/[\r\n]/g, ' ')}`;
+    const details = [['Name', lead.name], ['Firm', lead.firm], ['WhatsApp', lead.phone], ['Email', lead.email], ['Practice', lead.type], ['Plan', lead.plan]]
+      .filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`).join('\n');
+    const body = `Hello FirmVault team,\n\n${trialEnquiry ? "I'd like to discuss a free trial and a 15-minute walkthrough for our firm." : "I'd like to arrange a demo for our firm."}\n\n${details}\n\nPlease contact me to coordinate a suitable time.\n\nThank you,\n${lead.name}`;
+    $('#email-copy').value = `To: contact@nexosk.in\nSubject: ${subject}\n\n${body}`;
+    $('#email-open').href = `mailto:contact@nexosk.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    $('#email-status').textContent = 'We couldn’t send your request from this page. It’s ready below: send it from your email app, or copy it to contact@nexosk.in.';
+    $('#email-fallback').hidden = false;
+    $('#email-fallback').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'nearest' });
+  }
+
+  form?.addEventListener('submit', async event => {
     event.preventDefault();
     const data = new FormData(form);
-    const name = String(data.get('name') || '').trim();
-    const firm = String(data.get('firm') || '').trim();
-    if (!name || !firm) {
-      const invalid = !name ? $('#demo-name') : $('#demo-firm');
-      invalid.setCustomValidity('Please enter a name rather than spaces.'); invalid.reportValidity();
-      invalid.addEventListener('input', () => invalid.setCustomValidity(''), { once: true });
+    const value = key => String(data.get(key) || '').trim();
+    const lead = { name: value('name'), firm: value('firm'), phone: value('phone'), email: value('email'), type: value('type'), website: value('website'), plan, enquiry: trialEnquiry ? 'free trial' : 'demo' };
+    const digits = lead.phone.replace(/\D/g, '').length;
+    const problem = !lead.name ? ['#demo-name', 'Please enter your name.']
+      : !lead.firm ? ['#demo-firm', 'Please enter your firm’s name.']
+      : digits < 10 || digits > 15 ? ['#demo-phone', 'Please enter a full WhatsApp number, with at least 10 digits.'] : null;
+    if (problem) {
+      const field = $(problem[0]);
+      field.setCustomValidity(problem[1]); field.reportValidity();
+      field.addEventListener('input', () => field.setCustomValidity(''), { once: true });
       return;
     }
-    const type = String(data.get('type') || '').trim();
-    const email = String(data.get('email') || '').trim();
-    const subject = `FirmVault ${trialEnquiry ? 'free-trial' : 'demo'} enquiry — ${firm.replace(/[\r\n]/g, ' ')}`;
-    const body = `Hello FirmVault team,\n\n${trialEnquiry ? "I'd like to discuss a free trial and a 15-minute walkthrough for our firm." : "I'd like to arrange a demo for our firm."}\n\nName: ${name}\nFirm: ${firm}\nEmail: ${email}\nPractice: ${type}\n\nPlease contact me to coordinate a suitable time.\n\nThank you,\n${name}`;
-    $('#email-copy').value = `To: contact@nexosk.in\nSubject: ${subject}\n\n${body}`;
-    $('#email-fallback').hidden = false;
-    $('#email-status').textContent = 'Your request is ready. Send it from your email app to arrange your demo.';
-    const mail = document.createElement('a');
-    mail.href = `mailto:contact@nexosk.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    mail.click();
-    $('#email-fallback').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'nearest' });
+    const submit = $('.form-submit', form);
+    if (submit.disabled) return;
+    submit.disabled = true;
+    submit.setAttribute('aria-busy', 'true');
+    $('#email-fallback').hidden = true;
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), 12000);
+    try {
+      const response = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead), signal: abort.signal });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) throw new Error(`Demo request failed: ${response.status}`);
+      track('demo_request_sent', { practice: lead.type || 'not given' });
+      form.hidden = true;
+      $('#demo-plan').hidden = true;
+      $('#demo-success-text').textContent = `Thank you, ${lead.name}. We’ll contact you on ${lead.phone} to arrange a time.`;
+      $('#demo-success').hidden = false;
+      $('#demo-success').focus();
+    } catch (error) {
+      console.error(error);
+      track('demo_request_failed');
+      showEmailFallback(lead);
+    } finally {
+      clearTimeout(timer);
+      submit.disabled = false;
+      submit.removeAttribute('aria-busy');
+    }
   });
   $('#copy-email')?.addEventListener('click', async () => {
     const text = $('#email-copy').value;
