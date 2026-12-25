@@ -435,3 +435,10 @@ body .fv-demo .fv-send,body .fv-demo .fv-send:hover{background:#008069;color:#ff
 #how-it-works .fv-demo .fv-input{border-radius:22px!important}
 @media(max-width:980px){.fv-compose-row .fv-deco,.fv-stick{display:none}body .fv-demo .fv-input{padding-right:14px}}
 @media(max-width:380px){.fv-offer-name b,body .fv-demo .fv-file-name{font-size:14px}}
+
+/* Enquiry form: centred actions, and a tick once the request is in */
+.booking-panel .form-submit{justify-content:center}
+.booking-panel .form-submit .icon{display:none}
+.cv-success::before{content:'✓';display:grid;place-items:center;width:52px;height:52px;margin-bottom:18px;border-radius:50%;background:var(--fv-green);color:#fff;font-size:26px;font-weight:700}
+.cv-success p a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:480px){.wa-m{max-width:97%}}
