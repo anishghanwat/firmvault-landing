@@ -1,20 +1,8 @@
 /* Homepage only. Loads after conversion.css and uses the design tokens. */
 .section-space{padding-block:104px}
 
-/* Hero: dark, so the product loop sits in the page instead of a box */
-.flow-bg:has(>#fv-hero){background:#050808}
-#fv-hero{color:var(--fv-white)}
+/* Hero: the loop's background matches the page, so it sits in the page instead of a box */
 #fv-hero .hero-grid{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:32px;padding-block:20px;align-items:center}
-#fv-hero .hero-copy h1{color:var(--fv-white)}
-#fv-hero .hero-copy h1 .accent{color:#35c08c}
-#fv-hero .hero-order path{stroke:#35c08c}
-#fv-hero .hero-description,#fv-hero .hero-audience{color:color-mix(in srgb,var(--fv-white) 78%,var(--fv-black))}
-#fv-hero .hero-audience strong{color:var(--fv-white)}
-#fv-hero .hero-actions>a.cv-hero-trial:not(.hero-primary){border-color:rgb(244 244 245/.5);color:var(--fv-white)}
-#fv-hero .hero-actions>a.cv-hero-trial:not(.hero-primary):hover{background:var(--fv-white);color:var(--fv-black)}
-#fv-hero .hero-actions>a.hero-primary{background:var(--fv-white)!important;color:var(--fv-green-dark)!important}
-#fv-hero .hero-actions>a.hero-primary:hover{background:var(--fv-hover-solid)!important}
-#fv-hero .hero-actions a:focus-visible{outline:3px solid var(--fv-white);outline-offset:3px}
 #fv-hero .hero-visual{width:100%;max-width:none;margin:0}
 .hl{position:relative}
 .hl video{display:block;width:100%;height:auto;aspect-ratio:16/15;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 96%,transparent),linear-gradient(transparent,#000 7%,#000 90%,transparent);mask-composite:intersect}
