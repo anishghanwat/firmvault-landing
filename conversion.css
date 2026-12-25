@@ -479,3 +479,15 @@ body .fv-demo .fv-send,body .fv-demo .fv-send:hover{background:#008069;color:#ff
   .db-row .db-btn{align-self:flex-start}
   .bk-show .db-grid{margin-top:14px}
 }
+.hf-card .db-flow{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;max-width:none;margin:0}
+.hf-card .db-flow li{padding:52px 0 0}
+.hf-card .db-flow li:not(:last-child)::after{left:48px;right:-20px;top:17px;bottom:auto;width:auto;height:2px}
+.hf-card .db-flow :is(strong,span){display:block}
+.hf-card .db-flow strong{font-size:20px}
+.hf-card .db-flow span{font-size:17px;line-height:1.5}
+@media(max-width:700px){
+  .hf-card .db-flow{grid-template-columns:minmax(0,1fr);gap:0}
+  .hf-card .db-flow li{padding:0 0 24px 54px}
+  .hf-card .db-flow li:last-child{padding-bottom:0}
+  .hf-card .db-flow li:not(:last-child)::after{left:17px;right:auto;top:42px;bottom:6px;width:2px;height:auto}
+}
