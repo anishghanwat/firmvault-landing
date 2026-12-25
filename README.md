@@ -16,6 +16,8 @@ Use a separate database for preview deployments, so test requests don't mix with
 
 `functions/api/demo.js` handles `POST /api/demo`. It saves the request in the `leads` table, answers the visitor, then posts to Slack.
 
+The form has two steps. Step one (name and mobile) is saved and posted as "request started". Step two adds the firm and email to the same row and posts again with the same lead ID.
+
 - If the request can't be saved, or `DB` is missing, the visitor is offered a ready-made email instead.
 - If Slack fails, the request stays saved. It is sent again after the next request that does reach Slack.
 
@@ -24,6 +26,9 @@ Useful queries for the database Console:
 ```sql
 -- Latest requests
 SELECT created_at, enquiry, name, firm, phone, email, note FROM leads ORDER BY created_at DESC LIMIT 50;
+
+-- Started but not finished
+SELECT created_at, enquiry, name, phone, whatsapp_consent FROM leads WHERE email = '' AND source <> 'chat' ORDER BY created_at DESC;
 
 -- Saved, but not yet in Slack
 SELECT * FROM leads WHERE slack_sent_at IS NULL;

@@ -27,38 +27,48 @@ export async function onRequestPost({ request, env, waitUntil }) {
   for (const [key, max] of Object.entries(LIMITS)) {
     lead[key] = String(input[key] ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
   }
-  const digits = lead.phone.replace(/\D/g, '');
+  let digits = lead.phone.replace(/\D/g, '');
+  if (digits.length === 10) digits = `91${digits}`;
   // The chat demo asks for a number first, then a name and firm as a follow-up.
   const fromChat = lead.source === 'chat';
+  // Step one of the form: a name and number, saved in case the visitor doesn't finish.
+  const started = !fromChat && input.stage === 'started';
+  if (started) lead.firm = lead.email = '';
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email);
-  if ((!fromChat && (!lead.name || !lead.firm || !emailOk)) || digits.length < 10 || digits.length > 15) return reply(400, { ok: false });
+  if ((!fromChat && (!lead.name || (!started && (!lead.firm || !emailOk)))) || digits.length < 10 || digits.length > 15) return reply(400, { ok: false });
 
   if (!env.DB) {
     console.error('The DB binding is missing, so a request could not be saved.');
     return reply(503, { ok: false });
   }
 
-  // The page sends the same id when it retries a request, so a retry is saved once.
+  // The page keeps one id per request, so a retry is saved once and step two completes the row from step one.
+  // A completed request is never overwritten.
   const id = /^[0-9a-f-]{36}$/.test(input.id) ? input.id : crypto.randomUUID();
   const now = new Date().toISOString();
-  let isNew;
+  let changed;
   try {
     const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
     const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM leads WHERE phone_digits = ? AND created_at > ? AND id <> ?').bind(digits, hourAgo, id).first();
     if (recent.n >= MAX_PER_PHONE_PER_HOUR) return reply(429, { ok: false });
     const saved = await env.DB.prepare(`INSERT INTO leads
       (id, created_at, enquiry, source, name, firm, email, phone, phone_digits, firm_type, team_size, plan, note, whatsapp_consent, consent_version)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING`)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET
+        name = excluded.name, firm = excluded.firm, email = excluded.email, phone = excluded.phone, phone_digits = excluded.phone_digits,
+        firm_type = excluded.firm_type, team_size = excluded.team_size, plan = excluded.plan, whatsapp_consent = excluded.whatsapp_consent,
+        consent_version = excluded.consent_version, slack_sent_at = NULL, slack_tried_at = NULL, slack_attempts = 0
+      WHERE leads.email = '' AND leads.source <> 'chat' AND excluded.source = leads.source
+        AND (excluded.email <> '' OR excluded.name <> leads.name OR excluded.phone_digits <> leads.phone_digits OR excluded.whatsapp_consent <> leads.whatsapp_consent)`)
       .bind(id, now, lead.enquiry || (fromChat ? 'chat' : 'demo'), lead.source, lead.name, lead.firm, lead.email, lead.phone, digits, lead.type, lead.team, lead.plan, lead.note,
         fromChat ? null : Number(lead.whatsapp === 'Yes'), fromChat ? null : CONSENT_VERSION).run();
-    isNew = saved.meta.changes === 1;
+    changed = saved.meta.changes === 1;
   } catch (error) {
     console.error('A request could not be saved.', error);
     return reply(500, { ok: false });
   }
 
   // Slack happens after the reply, so a slow or broken webhook never costs the visitor or the lead.
-  if (isNew) waitUntil(notify(env, id));
+  if (changed) waitUntil(notify(env, id));
   return reply(200, { ok: true, id });
 }
 
@@ -98,13 +108,14 @@ async function sendToSlack(env, id) {
     console.error(`Request ${id} is saved but Slack was not told.`, error);
     return false;
   }
-  await env.DB.prepare('UPDATE leads SET slack_sent_at = ? WHERE id = ?').bind(new Date().toISOString(), id).run();
+  await env.DB.prepare('UPDATE leads SET slack_sent_at = ? WHERE id = ? AND email = ? AND phone = ? AND name = ?').bind(new Date().toISOString(), id, row.email, row.phone, row.name).run();
   return true;
 }
 
 function message(row) {
   const fromChat = row.source === 'chat';
-  const lines = [!fromChat ? `New FirmVault ${row.enquiry} request` : row.note ? 'More details from a chat demo lead' : 'New lead from the FirmVault chat demo'];
+  const unfinished = !fromChat && !row.email;
+  const lines = [unfinished ? `FirmVault ${row.enquiry} request started. If they finish, their firm and email will follow under the same lead ID.` : !fromChat ? `FirmVault ${row.enquiry} request` : row.note ? 'More details from a chat demo lead' : 'New lead from the FirmVault chat demo'];
   if (row.name) lines.push(`Name: ${row.name}`);
   if (row.firm) lines.push(`Firm: ${row.firm}`);
   lines.push(`${fromChat ? 'WhatsApp' : 'Mobile'}: ${row.phone}`);

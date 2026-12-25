@@ -72,17 +72,19 @@
     if (last.details !== details) last = { details, id: crypto.randomUUID?.() };
     return last.id;
   }
-  async function sendLead(lead) {
+  // `started` saves step one of the form. It must never get in the visitor's way, so callers ignore its result.
+  async function sendLead(lead, { id, started = false } = {}) {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), 12000);
     try {
-      const response = await fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...lead, id: requestId(lead) }), signal: abort.signal });
+      const response = await fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...lead, id: id || requestId(lead), ...(started && { stage: 'started' }) }), signal: abort.signal, keepalive: true });
       const result = await response.json();
-      if (!response.ok || result.ok !== true) throw new Error(`Demo request failed: ${response.status}`);
+      if (!response.ok || result.ok !== true) throw Object.assign(new Error(`Demo request failed: ${response.status}`), { status: response.status });
+      if (started) return;
       last = {};
       track('demo_request_sent', { lead_source: lead.source });
     } catch (error) {
-      track('demo_request_failed', { lead_source: lead.source });
+      if (!started) track('demo_request_failed', { lead_source: lead.source });
       throw error;
     } finally { clearTimeout(timer); }
   }
@@ -132,42 +134,92 @@
     $('#email-fallback').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'nearest' });
   }
 
-  form?.addEventListener('submit', async event => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const value = key => String(data.get(key) || '').trim();
-    const lead = { name: value('name'), firm: value('firm'), phone: value('phone'), email: value('email'), type: value('type'), team: value('team'), whatsapp: value('whatsapp') || 'No', website: value('website'), source: form.dataset.source || 'booking page', plan, enquiry: trialEnquiry ? 'free trial' : 'demo' };
-    const digits = lead.phone.replace(/\D/g, '').length;
-    const problem = !lead.name ? ['#demo-name', 'Please enter your name.']
-      : !lead.firm ? ['#demo-firm', 'Please enter your firm’s name.']
-      : digits < 10 || digits > 15 ? ['#demo-phone', 'Please enter a full mobile number, with at least 10 digits.'] : null;
-    if (problem) {
-      const field = $(problem[0]);
-      field.setCustomValidity(problem[1]); field.reportValidity();
-      field.addEventListener('input', () => field.setCustomValidity(''), { once: true });
-      return;
+  // Step one asks how to reach the visitor and is saved as they continue. Step two completes the same request.
+  if (form) {
+    form.noValidate = true;
+    const formId = crypto.randomUUID?.();
+    const field = name => form.elements[name];
+    const value = name => String(new FormData(form).get(name) || '').replace(/\s+/g, ' ').trim();
+    const stepTwo = $('#demo-step-2');
+
+    // Indian numbers can be typed with or without +91. Anything else that starts with + is kept as typed.
+    function phoneNumber() {
+      const typed = value('phone'), digits = typed.replace(/\D/g, '');
+      if (typed.startsWith('+') && !digits.startsWith('91')) return digits.length >= 10 && digits.length <= 15 ? `+${digits}` : '';
+      const local = digits.replace(/^(?:91(?=\d{10}$)|0(?=\d{10}$))/, '');
+      return /^[6-9]\d{9}$/.test(local) ? `+91 ${local.slice(0, 5)} ${local.slice(5)}` : '';
     }
-    const submit = $('.form-submit', form);
-    if (submit.disabled) return;
-    submit.disabled = true;
-    submit.setAttribute('aria-busy', 'true');
-    $('#email-fallback').hidden = true;
-    try {
-      await sendLead(lead);
-      form.hidden = true;
-      $('#demo-plan').hidden = true;
-      const reach = lead.whatsapp === 'Yes' ? `on ${lead.phone}` : `by phone on ${lead.phone} or by email at ${lead.email}`;
-      $('#demo-success-text').textContent = `Thank you, ${lead.name}. We’ll contact you ${reach} to ${trialEnquiry ? 'agree your trial dates and set up your firm. Your trial hasn’t started yet' : 'arrange a time'}.`;
-      $('#demo-success').hidden = false;
-      $('#demo-success').focus();
-    } catch (error) {
-      console.error(error);
-      showEmailFallback(lead);
-    } finally {
-      submit.disabled = false;
-      submit.removeAttribute('aria-busy');
+    const checks = {
+      name: () => value('name') ? '' : 'Enter your name.',
+      phone: () => phoneNumber() ? '' : 'Enter a 10-digit mobile number. For a number outside India, start with + and the country code.',
+      firm: () => value('firm') ? '' : 'Enter your firm’s name.',
+      email: () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email')) ? '' : 'Enter a full email address, like you@yourfirm.com.',
+    };
+    function showError(name, message) {
+      const note = $(`#demo-${name}-error`);
+      note.textContent = message;
+      note.hidden = !message;
+      if (message) { field(name).setAttribute('aria-invalid', 'true'); field(name).setAttribute('aria-describedby', note.id); }
+      else { field(name).removeAttribute('aria-invalid'); field(name).removeAttribute('aria-describedby'); }
     }
-  });
+    function valid(names) {
+      const wrong = names.filter(name => { const message = checks[name](); showError(name, message); return message; });
+      if (wrong.length) { field(wrong[0]).focus(); track('demo_form_error', { form_field: wrong[0] }); }
+      return !wrong.length;
+    }
+    Object.keys(checks).forEach(name => {
+      field(name).addEventListener('input', () => { if (field(name).hasAttribute('aria-invalid') && !checks[name]()) showError(name, ''); });
+      // Point out a mistake on leaving the field, but not an empty field someone is only passing through.
+      field(name).addEventListener('change', () => { if (value(name)) showError(name, checks[name]()); });
+    });
+    field('phone').addEventListener('input', () => { $('.cf-phone span', form).hidden = field('phone').value.trim().startsWith('+'); });
+
+    function goTo(step) {
+      form.classList.toggle('is-step-2', step === 2);
+      $('#demo-step-1').hidden = step === 2;
+      stepTwo.hidden = step === 1;
+      field(step === 2 ? 'firm' : 'name').focus({ preventScroll: true });
+      const top = form.getBoundingClientRect().top;
+      if (top < 80 || top > innerHeight * .6) scrollBy({ top: top - 110, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    }
+    const readLead = () => ({ name: value('name'), firm: value('firm'), phone: phoneNumber(), email: value('email'), type: value('type'), team: value('team'), whatsapp: value('whatsapp') || 'No', website: value('website'), source: form.dataset.source || 'booking page', plan, enquiry: trialEnquiry ? 'free trial' : 'demo' });
+
+    $('#demo-back').addEventListener('click', () => goTo(1));
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (stepTwo.hidden) {
+        if (!valid(['name', 'phone'])) return;
+        const lead = readLead();
+        $('#demo-summary').textContent = `${lead.name}, ${lead.phone}`;
+        goTo(2);
+        track('demo_form_step', { form_step: 2, lead_source: lead.source });
+        if (formId) sendLead({ ...lead, firm: '', email: '' }, { id: formId, started: true }).catch(error => console.error('Step one was not saved. The full request will be sent at the end.', error));
+        return;
+      }
+      if (!valid(['firm', 'email'])) return;
+      const lead = readLead();
+      const submit = $('.cf-send', form);
+      if (submit.disabled) return;
+      submit.disabled = true;
+      submit.setAttribute('aria-busy', 'true');
+      $('#email-fallback').hidden = true;
+      try {
+        await sendLead(lead, { id: formId });
+        form.hidden = true;
+        $('#demo-plan').hidden = true;
+        const reach = lead.whatsapp === 'Yes' ? `on ${lead.phone}` : `by phone on ${lead.phone} or by email at ${lead.email}`;
+        $('#demo-success-text').textContent = `Thank you, ${lead.name}. We’ll contact you ${reach} to ${trialEnquiry ? 'agree your trial dates and set up your firm. Your trial hasn’t started yet' : 'arrange a time'}.`;
+        $('#demo-success').hidden = false;
+        $('#demo-success').focus();
+      } catch (error) {
+        console.error(error);
+        showEmailFallback(lead);
+      } finally {
+        submit.disabled = false;
+        submit.removeAttribute('aria-busy');
+      }
+    });
+  }
   $('#copy-email')?.addEventListener('click', async () => {
     const text = $('#email-copy').value;
     try {
