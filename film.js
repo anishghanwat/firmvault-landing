@@ -1,3 +1,28 @@
+// The silent product loop in the hero. Plays only while it is on screen.
+(() => {
+  const video = document.querySelector('#hero-loop');
+  const toggle = document.querySelector('.hl-toggle');
+  if (!video || !toggle) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let held = reduced.matches, inView = false;
+  const update = () => {
+    if (inView && !held && !document.hidden) video.play().catch(() => { held = true; show(); });
+    else video.pause();
+    show();
+  };
+  const show = () => {
+    toggle.classList.toggle('is-paused', held);
+    toggle.setAttribute('aria-label', held ? 'Play animation' : 'Pause animation');
+  };
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => { held = !held; update(); });
+  reduced.addEventListener('change', () => { held = reduced.matches; update(); });
+  document.addEventListener('visibilitychange', update);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; update(); }, { threshold: .15 }).observe(video);
+  } else { inView = true; update(); }
+})();
+
 (() => {
   const video = document.querySelector('#firmvault-video');
   const screen = document.querySelector('.film-screen');
