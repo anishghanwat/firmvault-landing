@@ -34,6 +34,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
   // Step one of the form: a name and number, saved in case the visitor doesn't finish.
   const started = !fromChat && input.stage === 'started';
   if (started) lead.firm = lead.email = '';
+  // The visitor spotted a mistake after sending, and the page that sent the request is replacing its details.
+  const corrected = !fromChat && input.stage === 'corrected';
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email);
   if ((!fromChat && (!lead.name || (!started && (!lead.firm || !emailOk)))) || digits.length < 10 || digits.length > 15) return reply(400, { ok: false });
 
@@ -43,7 +45,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
 
   // The page keeps one id per request, so a retry is saved once and step two completes the row from step one.
-  // A completed request is never overwritten.
+  // A completed request changes only when its own page corrects it within an hour.
   const id = /^[0-9a-f-]{36}$/.test(input.id) ? input.id : crypto.randomUUID();
   const now = new Date().toISOString();
   let changed;
@@ -58,28 +60,37 @@ export async function onRequestPost({ request, env, waitUntil }) {
         firm_type = excluded.firm_type, team_size = excluded.team_size, plan = excluded.plan, whatsapp_consent = excluded.whatsapp_consent,
         consent_version = excluded.consent_version, slack_sent_at = NULL, slack_tried_at = NULL, slack_attempts = 0
       WHERE leads.email = '' AND leads.source <> 'chat' AND excluded.source = leads.source
-        AND (excluded.email <> '' OR excluded.name <> leads.name OR excluded.phone_digits <> leads.phone_digits OR excluded.whatsapp_consent <> leads.whatsapp_consent)`)
+        AND (excluded.email <> '' OR excluded.name <> leads.name OR excluded.phone_digits <> leads.phone_digits OR excluded.whatsapp_consent <> leads.whatsapp_consent)
+        OR (? = 1 AND leads.email <> '' AND leads.created_at > ? AND leads.source <> 'chat' AND excluded.source = leads.source
+          AND (excluded.name <> leads.name OR excluded.firm <> leads.firm OR excluded.email <> leads.email OR excluded.phone_digits <> leads.phone_digits
+            OR excluded.firm_type <> leads.firm_type OR excluded.team_size <> leads.team_size OR excluded.plan <> leads.plan OR excluded.whatsapp_consent <> leads.whatsapp_consent))`)
       .bind(id, now, lead.enquiry || (fromChat ? 'chat' : 'demo'), lead.source, lead.name, lead.firm, lead.email, lead.phone, digits, lead.type, lead.team, lead.plan, lead.note,
-        fromChat ? null : Number(lead.whatsapp === 'Yes'), fromChat ? null : CONSENT_VERSION).run();
+        fromChat ? null : Number(lead.whatsapp === 'Yes'), fromChat ? null : CONSENT_VERSION, Number(corrected), hourAgo).run();
     changed = saved.meta.changes === 1;
+    if (corrected && !changed) {
+      // Nothing differed, or it was too late. Say which, so a correction is never lost without the visitor knowing.
+      const same = await env.DB.prepare('SELECT 1 AS same FROM leads WHERE id = ? AND name = ? AND firm = ? AND email = ? AND phone_digits = ? AND firm_type = ? AND team_size = ? AND plan = ? AND whatsapp_consent = ?')
+        .bind(id, lead.name, lead.firm, lead.email, digits, lead.type, lead.team, lead.plan, Number(lead.whatsapp === 'Yes')).first();
+      if (!same) return reply(409, { ok: false });
+    }
   } catch (error) {
     console.error('A request could not be saved.', error);
     return reply(500, { ok: false });
   }
 
   // Slack happens after the reply, so a slow or broken webhook never costs the visitor or the lead.
-  if (changed) waitUntil(notify(env, id));
+  if (changed) waitUntil(notify(env, id, corrected));
   return reply(200, { ok: true, id });
 }
 
 // Send this request to Slack. If that works, also send a few that failed earlier.
-async function notify(env, id) {
+async function notify(env, id, corrected) {
   if (!env.DEMO_WEBHOOK_URL) {
     console.error(`DEMO_WEBHOOK_URL is not set. Request ${id} is saved but Slack was not told.`);
     return;
   }
   try {
-    if (!await sendToSlack(env, id)) return;
+    if (!await sendToSlack(env, id, corrected)) return;
     const recently = new Date(Date.now() - 60_000).toISOString();
     const { results } = await env.DB.prepare(`SELECT id FROM leads WHERE slack_sent_at IS NULL AND slack_attempts < ? AND created_at < ? AND (slack_tried_at IS NULL OR slack_tried_at < ?)
       ORDER BY created_at LIMIT 5`).bind(MAX_SLACK_ATTEMPTS, recently, recently).all();
@@ -89,7 +100,7 @@ async function notify(env, id) {
   }
 }
 
-async function sendToSlack(env, id) {
+async function sendToSlack(env, id, corrected = false) {
   const row = await env.DB.prepare('SELECT * FROM leads WHERE id = ?').bind(id).first();
   if (!row || row.slack_sent_at) return true;
   // Claim it first, so two visitors at once don't both send it.
@@ -100,7 +111,7 @@ async function sendToSlack(env, id) {
     const sent = await fetch(env.DEMO_WEBHOOK_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: escape(message(row)) }),
+      body: JSON.stringify({ text: escape(message(row, corrected)) }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!sent.ok) throw new Error(`Webhook answered ${sent.status}`);
@@ -112,10 +123,10 @@ async function sendToSlack(env, id) {
   return true;
 }
 
-function message(row) {
+function message(row, corrected) {
   const fromChat = row.source === 'chat';
   const unfinished = !fromChat && !row.email;
-  const lines = [unfinished ? `FirmVault ${row.enquiry} request started. If they finish, their firm and email will follow under the same lead ID.` : !fromChat ? `FirmVault ${row.enquiry} request` : row.note ? 'More details from a chat demo lead' : 'New lead from the FirmVault chat demo'];
+  const lines = [unfinished ? `FirmVault ${row.enquiry} request started. If they finish, their firm and email will follow under the same lead ID.` : !fromChat ? `FirmVault ${row.enquiry} request${corrected ? ' corrected by the visitor. Use these details instead of the earlier ones.' : ''}` : row.note ? 'More details from a chat demo lead' : 'New lead from the FirmVault chat demo'];
   if (row.name) lines.push(`Name: ${row.name}`);
   if (row.firm) lines.push(`Firm: ${row.firm}`);
   lines.push(`${fromChat ? 'WhatsApp' : 'Mobile'}: ${row.phone}`);

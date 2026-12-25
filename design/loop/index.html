@@ -49,7 +49,25 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .inp{flex:1;min-width:0;min-height:40px;margin:0 9px;border-radius:20px;background:#fff;border:1px solid #dedee2;padding:9px 13px;display:flex;justify-content:space-between;align-items:flex-end;color:#5f5f68}
 .inp span{color:#0b0b0d}.inp i{display:inline-block;width:2px;height:18px;margin-left:1px;vertical-align:-4px;background:#008050}
 .mic{background:#1daa61;border:0;color:#fff}
-#kb{position:absolute;z-index:5;left:0;right:0;bottom:0;height:290px;padding:9px 3px;background:#d3d5db;font-size:21px}
+.chip.head{background:#007a5e;border-color:#007a5e;color:#fff;padding:9px 15px;font-size:15px}
+.acts{display:flex;gap:13px;padding:0 13px;height:40px;align-items:center;border-radius:20px;background:#fff;border:1px solid #e4e4e7}
+.sel{flex:none;width:23px;height:23px;margin-right:12px;border-radius:50%;border:1.5px solid #a8a8b0;display:grid;place-items:center;color:#fff}
+.sel svg,.ck svg{width:13px;height:13px;stroke-width:3}
+.on{background:#1daa61;border-color:#1daa61}
+#sheet{position:absolute;z-index:6;left:0;right:0;top:58px;bottom:0;border-radius:20px 20px 0 0;background:#f4f4f5;box-shadow:0 -4px 24px rgb(11 11 13/.14);overflow:hidden}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;font-weight:600;font-size:16px}
+.sh span:last-child{padding:8px 14px;border-radius:20px;background:#fff;border:1px solid #e4e4e7;font-size:14.5px;font-weight:500}
+.search{display:flex;gap:8px;align-items:center;margin:0 14px;height:38px;padding:0 12px;border-radius:19px;background:#e6e6ea}
+.search svg{color:#5f5f68}
+.cap{margin:20px 18px 8px;font-size:14px;font-weight:600;color:#5f5f68}
+.rows{margin:0 14px;border-radius:15px;background:#fff;overflow:hidden}
+.row{display:flex;gap:12px;align-items:center;padding:9px 14px;border-top:1px solid #eeeef0;line-height:1.2}.row:first-child{border:0}
+.row div:nth-child(2){flex:1}.row small{display:block}.row .sel{margin:0}
+#comp{position:absolute;left:0;right:0;bottom:0;padding:11px 14px;background:#fafafb;border-top:1px solid #e4e4e7}
+.cmp{display:flex;gap:10px}.th{width:62px;height:72px;padding:7px 6px;border-radius:7px;background:#fff;border:1px solid #dedee2}.th i{display:block;height:3px;margin-bottom:5px;border-radius:2px;background:#d8d8dd}
+.cmp p{flex:1;padding:13px;border-radius:13px;background:#eeeef1;color:#5f5f68}
+#to{display:flex;justify-content:space-between;overflow:hidden}#to b{color:#008050;font-weight:600}
+#kb{position:absolute;z-index:7;left:0;right:0;bottom:0;height:290px;padding:9px 3px;background:#d3d5db;font-size:21px}
 .kr{display:flex;gap:6px;justify-content:center;margin-bottom:11px}
 .k{display:grid;place-items:center;width:33px;height:43px;border-radius:7px;background:#fff;box-shadow:0 1px 0 #9a9ca3}
 .k.w{width:43px;background:#b9bcc5;font-size:15px}
@@ -61,62 +79,90 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 </style></head><body><div id="stage"><div id="cam">
 <i class="btn" style="left:-4px;top:150px;height:30px"></i><i class="btn" style="left:-4px;top:205px;height:58px"></i><i class="btn" style="left:-4px;top:278px;height:58px"></i><i class="btn" style="right:-4px;top:235px;height:92px"></i>
 <div class="phone"></div><div class="screen">
-<div class="status"><span>11:03</span><div><svg width="19" height="12" viewBox="0 0 19 12" style="fill:currentColor;stroke:none"><rect y="8" width="3.4" height="4" rx="1"/><rect x="5" y="5.5" width="3.4" height="6.5" rx="1"/><rect x="10" y="3" width="3.4" height="9" rx="1"/><rect x="15" width="3.4" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1.5 4.3a9.4 9.4 0 0 1 13 0M4 7.2a5.8 5.8 0 0 1 8 0M8 10.3v0"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".6" y=".6" width="22.8" height="11.8" rx="3.6" stroke-width="1.1" opacity=".5"/><rect x="2.4" y="2.4" width="17" height="8.2" rx="2.1" fill="currentColor" stroke="none"/><path d="M25.5 5v3"/></svg></div></div><div class="island"></div>
-<div id="B" class="abs wall"></div><div id="kb"></div><div class="home"></div></div>
+<div class="status"><span id="clock"></span><div><svg width="19" height="12" viewBox="0 0 19 12" style="fill:currentColor;stroke:none"><rect y="8" width="3.4" height="4" rx="1"/><rect x="5" y="5.5" width="3.4" height="6.5" rx="1"/><rect x="10" y="3" width="3.4" height="9" rx="1"/><rect x="15" width="3.4" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1.5 4.3a9.4 9.4 0 0 1 13 0M4 7.2a5.8 5.8 0 0 1 8 0M8 10.3v0"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".6" y=".6" width="22.8" height="11.8" rx="3.6" stroke-width="1.1" opacity=".5"/><rect x="2.4" y="2.4" width="17" height="8.2" rx="2.1" fill="currentColor" stroke="none"/><path d="M25.5 5v3"/></svg></div></div><div class="island"></div>
+<div id="A" class="abs wall"></div><div id="B" class="abs wall"></div><div id="sheet"></div><div id="kb"></div><div class="home"></div></div>
 <div id="chips"></div><div id="taps"></div></div></div>
 <script>
 const I=(p,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24">${p}</svg>`;
-const ic={back:'<path d="m15 5-7 7 7 7"/>',dots:'<path d="M5 12v0M12 12v0M19 12v0" stroke-width="3.4"/>',
-fwd:'<path d="M14 5l7 6-7 6v-4C8 13 5 15 3 19c0-6 4-10 11-10Z"/>',ck:'<path d="m5 12 5 5 9-10"/>',plus:'<path d="M12 4v16M4 12h16"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3Z"/><circle cx="12" cy="13" r="3.500"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',stk:'<path d="M20 12a8 8 0 1 0-8 8c1 0 8-7 8-8Z"/>',
-home:'<path d="M4 20V10l8-6 8 6v10h-5v-6H9v6Z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',shift:'<path d="M12 4 4 12h4v7h8v-7h4Z"/>',del:'<path d="M8 5h13v14H8l-6-7ZM12 9l5 6M17 9l-5 6"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14c2 3 6 3 8 0M9 9v.5M15 9v.5"/>',doc:'<path d="M5 3h14v18H5ZM9 8h6M9 12h6M9 16h6"/>'};
+const ic={back:'<path d="m15 5-7 7 7 7"/>',dots:'<path d="M5 12v0M12 12v0M19 12v0" stroke-width="3.4"/>',vid:'<rect x="2" y="6" width="13" height="12" rx="3"/><path d="m15 11 6-4v10l-6-4"/>',tel:'<path d="M6 3h3l2 5-2.500 2a12 12 0 0 0 5.500 5.500L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3"/>',
+fwd:'<path d="M14 5l7 6-7 6v-4C8 13 5 15 3 19c0-6 4-10 11-10Z"/>',rep:'<path d="M10 5 3 11l7 6v-4c6 0 9 2 11 6 0-6-4-10-11-10Z"/>',bin:'<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15"/>',ck:'<path d="m5 12 5 5 9-10"/>',plus:'<path d="M12 4v16M4 12h16"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3Z"/><circle cx="12" cy="13" r="3.500"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',stk:'<path d="M20 12a8 8 0 1 0-8 8c1 0 8-7 8-8Z"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',mag:'<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
+open:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 15l6-6M10 9h5v5"/>',home:'<path d="M4 20V10l8-6 8 6v10h-5v-6H9v6Z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',tag:'<path d="M3 4h9l9 9-8 8-10-9ZM8 8.500v0"/>',shift:'<path d="M12 4 4 12h4v7h8v-7h4Z"/>',del:'<path d="M8 5h13v14H8l-6-7ZM12 9l5 6M17 9l-5 6"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14c2 3 6 3 8 0M9 9v.5M15 9v.5"/>',doc:'<path d="M5 3h14v18H5ZM9 8h6M9 12h6M9 16h6"/>'};
 const $=s=>document.querySelector(s), ticks='<svg viewBox="0 0 16 11"><path d="m1 6 3 3.500L10.500 1.500M7.500 9l.5.500L15 1.500"/></svg>';
 const time=(t,o)=>`<span class="t">${t}${o?ticks:''}</span>`;
 const prev='<div class="prev">Koyna Trail Foods LLP<p>Pune, Maharashtra</p><em>DEMO SAMPLE</em><h4>Monthly purchase register</h4><p>Reference PR-2611-001</p><hr><hr style="width:70%"></div>';
 const doc=(n,k,t,o,p)=>`<div class="b doc">${p?prev:''}<div class="file"><span class="pdf">PDF</span><div>${n}<small>1 page · ${k} KB · pdf</small></div></div>${time(t,o)}${p?`<span class="fwd" style="${o?'left:-44px':'right:-44px'};top:${o?88:92}px">${I(ic.fwd,17)}</span>`:''}</div>`;
-const register='Koyna_Trail_Purchase_Regis-<br>ter_Nov_2026.pdf';
+const files=(t,o)=>[doc('Koyna_Trail_Purchase_Regis-<br>ter_Nov_2026.pdf',74,t,o,1),doc('Sales_Register_Nov_2026.pdf',58,t,o),doc('Bank_Statement_Nov_2026.pdf',58,t,o)];
+const sel=on=>`<span class="sel ${on?'on':''}">${on?I(ic.ck):''}</span>`;
+const row=(on,h,o)=>`<div class="m">${sel(on)}<div style="flex:1;display:flex;justify-content:${o?'flex-end':'flex-start'}" class="${o?'out':''}">${h}</div></div>`;
+const F=files('3:07 PM');
+$('#A').innerHTML=`<div class="top"><span class="round">${I(ic.back)}</span><span class="av" style="background:#b8622f">KT</span><div class="who"><b>Koyna Trail Foods</b><small>online</small></div><span class="acts">${I(ic.vid)}${I(ic.tel,18)}${I(ic.dots,18)}</span></div>
+<div class="view"><div class="list">${row(0,`<div class="b" style="width:290px">Hi, please share the November purchase register when ready.${time('10:12 AM',1)}</div>`,1)}${F.map(f=>row(1,f)).join('')}${row(0,`<div class="b" style="width:294px">Hi, here are our November registers and bank statement for GST.${time('3:07 PM')}</div>`)}${row(0,`<div class="b" style="width:290px">Thanks. I’ll file it now.${time('3:08 PM',1)}</div>`,1)}</div></div>
+<div class="bar" style="height:84px;padding:17px 26px 0;align-items:flex-start;justify-content:space-between"><span>${I(ic.bin,22)}</span><b style="font-weight:600">3 Selected</b><span style="color:#008050">${I(ic.fwd,24)}</span></div>`;
+const act=(i,t,c='',id='')=>`<div class="act ${c}" ${id}>${I(ic[i],18)}${t}</div>`;
+const contact=(a,c,n,s)=>`<div class="row"><span class="av" style="background:${c}">${a}</span><div>${n}<small>${s}</small></div>${sel(0)}</div>`;
+$('#sheet').innerHTML=`<div class="sh"><span class="round" style="width:36px;height:36px">${I(ic.x,17)}</span><span>Send to</span><span>New group</span></div><div class="search">${I(ic.mag,17)}<span id="query"></span></div>
+<div id="freq"><div class="cap">Frequently contacted</div><div class="rows">${contact('ST','#a8623a','Sharma Traders','Accounts')}${contact('PC','#2f6fa8','Patil Constructions','Site office')}${contact('MS','#3f7d62','Mehta & Sons','Available')}${contact('RP','#6f51a8','Rao Pharma Pvt Ltd','Finance desk')}</div></div>
+<div id="found"><div class="cap">Chats</div><div class="rows"><div class="row"><span class="av fv"><i></i></span><div>FirmVault<small>Business account</small></div><span id="pick"></span></div></div></div>
+<div id="comp"><div class="cmp"><div class="th"><i></i><i></i><i style="width:65%"></i><i></i><i></i></div><p>Add a message</p></div><div id="to"><span style="padding-top:9px">FirmVault</span><b style="padding-top:9px">Forward</b></div><div id="safe"></div></div>`;
 const bank=`<div class="q"><b>You</b>${I(ic.doc,13).replace('<svg','<svg style="display:inline;vertical-align:-2px"')} Bank_Statement_Nov_2026.pdf · 1 page</div>`;
 // The words below are the product's own, as shown in the full demo video.
 const ASK='list Koyna Trail register November 2026 pdf', SEND='send';
 // When each thing happens, in seconds
-const T={open:.75,ask:1.15,asked:3.35,found:3.95,send:5.7,sent:6.35,file:6.95,close:7.2,aside:7.5,chips:8.1};
+const T={share:.45,sheet:.55,kbA:.9,query:[1.15,1.28,1.4,1.52],pick:2,forward:2.65,push:3.1,receive:4,file:5.2,link:5.55,filed:6.2,asideA:6.4,chipsA:7,backA:9.5,
+  open:10,ask:10.35,asked:12.6,found:13.15,send:14.9,sent:15.5,file2:16.05,close:16.3,aside:16.55,chips:17.1,end:20};
 $('#B').innerHTML=`<div class="top"><span class="round">${I(ic.back)}</span><span class="av fv"><i></i></span><div class="who"><b>FirmVault</b><small>Business account</small></div><span class="round">${I(ic.dots,18)}</span></div>
-<div class="view"><div class="list" id="chat"><div class="m"><span class="day">Today</span></div>${[doc(register,74,'11:01 PM',1,1),doc('Sales_Register_Nov_2026.pdf',58,'11:01 PM',1),doc('Bank_Statement_Nov_2026.pdf',58,'11:01 PM',1)].map(f=>`<div class="m out">${f}</div>`).join('')}
-<div class="m"><div class="b bot">${bank}Filed 3 files.<br>Client: Koyna Trail Foods LLP (Demo)<br>Period: Q3 FY27<br>Tags: Purchase Register, Sales Register, Bank Statement<div class="g"><span>Koyna_Trail_Purcha…</span><span>72 KB</span><span>Sales_Register_Nov…</span><span>58 KB</span><span>Bank_Statement_N…</span><span>58 KB</span></div>${time('11:02 PM')}</div></div>
+<div class="view"><div class="list" id="chat"><div class="m"><span class="day">Today</span></div>${files('11:01 PM',1).map(f=>`<div class="m out">${f}</div>`).join('')}
+<div class="m" data-at="${T.receive}"><div class="b bot">${bank}Receiving files. Waiting one minute for more.${act('rep','File','first','id="tapfile"')}${act('rep','Skip')}${act('rep','Cancel','last')}${time('11:01 PM')}</div></div>
+<div class="m out" data-at="${T.file+.15}"><div class="b" style="width:266px"><div class="q"><b>FirmVault</b>Receiving files. Waiting one minute for more.</div>File${time('11:01 PM',1)}</div></div>
+<div class="m" data-at="${T.link}"><div class="b bot"><div class="q"><b>You</b>File</div>Ready to file 3 files. Tap File. It works once and expires in 15 minutes.${act('open','File','first last')}${time('11:02 PM')}</div></div>
+<div class="m" data-at="${T.filed}"><div class="b bot">${bank}Filed 3 files.<br>Client: Koyna Trail Foods LLP (Demo)<br>Period: Q3 FY27<br>Tags: Purchase Register, Sales Register, Bank Statement<div class="g"><span>Koyna_Trail_Purcha…</span><span>72 KB</span><span>Sales_Register_Nov…</span><span>58 KB</span><span>Bank_Statement_N…</span><span>58 KB</span></div>${time('11:02 PM')}</div></div>
 <div class="m out" data-at="${T.asked}"><div class="b" style="width:266px">${ASK}${time('11:03 PM',1)}</div></div>
 <div class="m" data-at="${T.found}"><div class="b bot">Searched: Client: Koyna Trail Foods LLP (Demo) · Name: "register" · Period: November 2026 · Type: PDF<br><br>0. Koyna_Trail_Purchase_Register_<wbr>Nov_2026.pdf · 3 Dec<br><br>Reply send to get it.${time('11:03 PM')}</div></div>
 <div class="m out" data-at="${T.sent}"><div class="b" style="padding-right:104px;padding-bottom:9px">${SEND}${time('11:03 PM',1)}</div></div>
-<div class="m" data-at="${T.file}">${doc(register,74,'11:03 PM',0,1)}</div></div></div>
+<div class="m" data-at="${T.file2}">${files('11:03 PM')[0].replace('right:-17px','right:-44px')}</div></div></div>
 <div class="bar"><span class="round">${I(ic.plus)}</span><div class="inp"><span id="typed"></span><b id="stk" style="height:20px">${I(ic.stk)}</b></div><span class="round" id="photo" style="margin-right:9px">${I(ic.cam)}</span><span class="round mic" id="go"></span></div>`;
 const K=s=>[...s].map(c=>`<span class="k" data-k="${c}">${c}</span>`).join('');
-$('#kb').innerHTML=`<div class="kr">${K('qwertyuiop')}</div><div class="kr">${K('asdfghjkl')}</div><div class="kr"><span class="k w">${I(ic.shift)}</span>${K('zxcvbnm')}<span class="k w">${I(ic.del)}</span></div><div class="kr"><span class="k w">123</span><span class="k w">${I(ic.smile,22)}</span><span class="k" data-k=" " style="width:188px"></span><span class="k w" style="width:92px">return</span></div><div style="display:flex;justify-content:space-between;padding:2px 24px;color:#44454c">${I(ic.globe,25)}${I(ic.mic,25)}</div>`;
-const chips=[['home','CLIENT','Koyna Trail Foods LLP (Demo)'],['cal','PERIOD','November 2026'],['ck','FOUND','Purchase register']];
-$('#chips').innerHTML=chips.map((c,i)=>`<div class="chip" style="top:${566+i*56}px"><span>${I(ic[c[0]])}</span><div><small>${c[1]}</small>${c[2]}</div></div>`).join('');
+$('#kb').innerHTML=`<div class="kr">${K('qwertyuiop')}</div><div class="kr">${K('asdfghjkl')}</div><div class="kr"><span class="k w">${I(ic.shift)}</span>${K('zxcvbnm')}<span class="k w">${I(ic.del)}</span></div><div class="kr"><span class="k w">123</span><span class="k w">${I(ic.smile,22)}</span><span class="k" data-k=" " style="width:188px"></span><span class="k w" id="enter" style="width:92px"></span></div><div style="display:flex;justify-content:space-between;padding:2px 24px;color:#44454c">${I(ic.globe,25)}${I(ic.mic,25)}</div>`;
+const chip=([i,k,v],top)=>`<div class="chip" style="top:${top}px"><span>${I(ic[i])}</span><div><small>${k}</small>${v}</div></div>`;
+const group=(id,head,top,list)=>`<div id="${id}"><div class="chip head" style="top:${top}px">${head}</div>${list.map((c,i)=>chip(c,top+50+i*56)).join('')}</div>`;
+$('#chips').innerHTML=group('filedChips','1. File it',420,[['home','CLIENT','Koyna Trail Foods LLP (Demo)'],['cal','PERIOD','Q3 FY27'],['tag','TAGS','Purchase · Sales · Bank'],['ck','FILES','3 filed']])+group('foundChips','2. Find it',562,[['home','CLIENT','Koyna Trail Foods LLP (Demo)'],['cal','PERIOD','November 2026'],['ck','FOUND','Purchase register']]);
 
 const clamp=x=>Math.min(1,Math.max(0,x)), io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, out=x=>1-Math.pow(1-x,3);
 const p=(t,a,b,e=io)=>e(clamp((t-a)/(b-a)));
 // Camera: time, scale, then the phone's left and top in the frame.
 // The whole phone stays in view. It only moves aside to make room for the labels.
-const CAM=[[0,1,148,30],[T.aside,1,148,30],[T.aside+.7,1,62,30],[11.5,1,62,30]];
+const CAM=[[0,1,148,30],[T.asideA,1,148,30],[T.asideA+.6,1,62,30],[T.backA,1,62,30],[T.backA+.6,1,148,30],[T.aside,1,148,30],[T.aside+.6,1,62,30],[T.end,1,62,30]];
 function cam(t){let i=0;while(i<CAM.length-2&&t>=CAM[i+1][0])i++;const a=CAM[i],b=CAM[i+1],k=io(clamp((t-a[0])/(b[0]-a[0])));return[1,2,3].map(j=>a[j]+(b[j]-a[j])*k)}
 const mid=(el)=>{const c=$('#cam').getBoundingClientRect(),r=el.getBoundingClientRect(),s=c.width/424;return[(r.left+r.width/2-c.left)/s,(r.top+r.height/2-c.top)/s]};
-window.DURATION=11.5;
+window.DURATION=T.end;
 window.seek=t=>{
   const [s,x,y]=cam(t);$('#cam').style.transform=`translate(${x}px,${y}px) scale(${s})`;
-  $('#stage').style.opacity=Math.min(p(t,0,.25,out),1-p(t,11.15,11.5));
-  const kb=p(t,T.open,T.open+.3,out)*(1-p(t,T.close,T.close+.35));
-  $('#kb').style.transform=`translateY(${(1-kb)*100}%)`;
+  $('#stage').style.opacity=Math.min(p(t,0,.25,out),1-p(t,T.end-.35,T.end));
+  const search=p(t,T.kbA,T.kbA+.28,out)*(1-p(t,T.pick+.05,T.pick+.3)), kb=p(t,T.open,T.open+.3,out)*(1-p(t,T.close,T.close+.35));
+  $('#clock').textContent=t<T.link?'11:01':t<T.open?'11:02':'11:03';
+  // Choosing FirmVault in WhatsApp's forward screen
+  $('#sheet').style.transform=`translateY(${(1-p(t,T.sheet,T.sheet+.3,out)+p(t,T.forward+.1,T.forward+.4))*105}%)`;
+  $('#comp').style.transform=`translateY(${-search*290}px)`;$('#safe').style.height=(1-search)*24+'px';
+  const n=T.query.filter(v=>t>=v).length,searching=t>T.kbA&&t<T.pick+.05;
+  $('#query').innerHTML=(n?'Firm'.slice(0,n):searching?'':'<span style="color:#5f5f68">Search</span>')+(searching?'<i style="display:inline-block;width:2px;height:19px;margin-left:1px;vertical-align:-4px;background:#008050"></i>':'');
+  $('#freq').style.display=n<2?'':'none';$('#found').style.display=n<2?'none':'';
+  $('#pick').innerHTML=sel(t>=T.pick+.05);$('#to').style.height=p(t,T.pick+.05,T.pick+.25)*30+'px';
+  const push=p(t,T.push,T.push+.35);$('#B').style.transform=`translateX(${(1-push)*100}%)`;$('#A').style.transform=`translateX(${-push*30}%)`;
+  const enter=$('#enter');enter.textContent=t<T.push?'search':'return';enter.style.cssText='width:92px;'+(t<T.push?'background:#007aff;color:#fff;font-size:16px':'');
+  $('#kb').style.transform=`translateY(${(1-Math.max(kb,search))*100}%)`;
   // What is in the message box, and the key that was just pressed
   const typing=(text,from,to)=>{const c=clamp((t-from)/(to-from))*text.length;return{text:text.slice(0,Math.ceil(c)),key:c>0&&c<text.length?text[Math.ceil(c)-1].toLowerCase():null}};
   const now=t<T.asked?typing(ASK,T.ask,T.asked-.35):t>=T.send&&t<T.sent?typing(SEND,T.send,T.sent-.25):{text:'',key:null};
   $('#typed').innerHTML=now.text+(kb>.5?'<i></i>':'');
   $('#stk').style.display=$('#photo').style.display=now.text?'none':'';
   $('#go').innerHTML=I(now.text?'<path d="M12 20V5M5 12l7-7 7 7" stroke-width="2.400"/>':ic.mic);
-  document.querySelectorAll('[data-k]').forEach(k=>{k.style.background=k.dataset.k===now.key?'#b9bcc5':''});
-  const lift=kb*268;$('.bar').style.transform=`translateY(${-lift}px)`;$('.view').style.bottom=`${$('.bar').offsetHeight+lift}px`;
+  document.querySelectorAll('[data-k]').forEach(k=>{k.style.background=k.dataset.k===(n&&t<T.query[n-1]+.12?'firm'[n-1]:now.key)?'#b9bcc5':''});
+  const lift=kb*268;$('#B .bar').style.transform=`translateY(${-lift}px)`;$('#B .view').style.bottom=`${$('#B .bar').offsetHeight+lift}px`;
   let off=0;document.querySelectorAll('[data-at]').forEach(m=>{const a=+m.dataset.at,k=p(t,a,a+.32);off+=m.offsetHeight*(1-k);m.style.opacity=p(t,a+.08,a+.32)});
   $('#chat').style.transform=`translateY(${off}px)`;
-  document.querySelectorAll('.chip').forEach((c,i)=>{const k=p(t,T.chips+i*.3,T.chips+.35+i*.3,out);c.style.opacity=k;c.style.transform=`translateX(${(1-k)*-26}px)`});
-  const taps=[[T.asked-.04,()=>$('#go')],[T.sent-.04,()=>$('#go')]];
+  const show=(id,from,to)=>{$(id).style.opacity=1-p(t,to,to+.3);document.querySelectorAll(id+' .chip').forEach((c,i)=>{const k=p(t,from+i*.22,from+.35+i*.22,out);c.style.opacity=k;c.style.transform=`translateX(${(1-k)*-26}px)`})};
+  show('#filedChips',T.chipsA,T.backA-.25);show('#foundChips',T.chips,T.end);
+  const taps=[[T.share,()=>$('#A .bar span:last-child')],[T.pick,()=>$('#found .row')],[T.forward,()=>$('#to b')],[T.file,()=>$('#tapfile')],[T.asked-.04,()=>$('#go')],[T.sent-.04,()=>$('#go')]];
   $('#taps').innerHTML='';
   for(const [at,el] of taps){const o=Math.min(p(t,at-.2,at-.06),1-p(t,at+.08,at+.24));if(o>0){const [a,b]=mid(el());$('#taps').innerHTML=`<i class="tap" style="left:${a}px;top:${b}px;opacity:${o};transform:scale(${1.25-.35*p(t,at-.2,at)})"></i>`}}
 };

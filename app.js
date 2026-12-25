@@ -73,16 +73,16 @@
     return last.id;
   }
   // `started` saves step one of the form. It must never get in the visitor's way, so callers ignore its result.
-  async function sendLead(lead, { id, started = false } = {}) {
+  async function sendLead(lead, { id, started = false, corrected = false } = {}) {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), 12000);
     try {
-      const response = await fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...lead, id: id || requestId(lead), ...(started && { stage: 'started' }) }), signal: abort.signal, keepalive: true });
+      const response = await fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...lead, id: id || requestId(lead), ...(started && { stage: 'started' }), ...(corrected && { stage: 'corrected' }) }), signal: abort.signal, keepalive: true });
       const result = await response.json();
       if (!response.ok || result.ok !== true) throw Object.assign(new Error(`Demo request failed: ${response.status}`), { status: response.status });
       if (started) return;
       last = {};
-      track('demo_request_sent', { lead_source: lead.source });
+      track(corrected ? 'demo_request_corrected' : 'demo_request_sent', { lead_source: lead.source });
     } catch (error) {
       if (!started) track('demo_request_failed', { lead_source: lead.source });
       throw error;
@@ -125,26 +125,32 @@
   // Step one asks how to reach the visitor and is saved as they continue. Step two completes the same request.
   if (form) {
     form.noValidate = true;
-    const formId = crypto.randomUUID?.();
+    let formId = crypto.randomUUID?.();
     const field = name => form.elements[name];
     const value = name => String(new FormData(form).get(name) || '').replace(/\s+/g, ' ').trim();
     const stepTwo = $('#demo-step-2');
     let startSaved = false;
+    let received = false; // The request is complete, so sending again corrects it.
 
     // A dropped connection or a busy server gets one more try before the visitor sees an error.
     // The request keeps its id, so it is still saved once.
     async function sendRequest(lead) {
-      try { await sendLead(lead, { id: formId }); }
+      const options = () => ({ id: formId, corrected: received && Boolean(formId) });
+      try { await sendLead(lead, options()); }
       catch (error) {
+        // Too late to correct the saved request, so send this one as new.
+        if (error.status === 409) { formId = crypto.randomUUID(); received = false; return sendLead(lead, options()); }
         if (error.name === 'AbortError' || (error.status && error.status < 500)) throw error;
         await new Promise(done => setTimeout(done, 1500));
-        await sendLead(lead, { id: formId });
+        await sendLead(lead, options());
       }
     }
     function showFailure(error) {
       const fail = $('#demo-fail');
       fail.textContent = error.status === 429
         ? 'We’ve had several requests from this number in the last hour. Please try again later.'
+        : received
+          ? 'Your changes didn’t go through. We still have your first request. Please try again.'
         : startSaved
           ? 'Your firm’s details didn’t go through. We’ve saved your name and number, so we can still contact you. Please try again to complete your request.'
           : 'Your request didn’t go through. Everything you typed is still here. Please check your connection and try again.';
@@ -197,6 +203,13 @@
     const readLead = () => ({ name: value('name'), firm: value('firm'), phone: phoneNumber(), email: value('email'), type: value('type'), team: value('team'), whatsapp: value('whatsapp') || 'No', website: value('website'), source: form.dataset.source || 'booking page', plan, enquiry: trialEnquiry ? 'free trial' : 'demo' });
 
     $('#demo-back').addEventListener('click', () => goTo(1));
+    $('#demo-edit').addEventListener('click', () => {
+      $('#demo-success').hidden = true;
+      form.hidden = false;
+      $('#demo-plan').hidden = !plan;
+      $('.cf-send', form).firstChild.textContent = 'Save changes ';
+      goTo(1);
+    });
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (stepTwo.hidden) {
@@ -205,7 +218,7 @@
         $('#demo-summary').textContent = `${lead.name}, ${lead.phone}`;
         goTo(2);
         track('demo_form_step', { form_step: 2, lead_source: lead.source });
-        if (formId) sendLead({ ...lead, firm: '', email: '' }, { id: formId, started: true }).then(() => { startSaved = true; }, error => console.error('Step one was not saved. The full request will be sent at the end.', error));
+        if (formId && !received) sendLead({ ...lead, firm: '', email: '' }, { id: formId, started: true }).then(() => { startSaved = true; }, error => console.error('Step one was not saved. The full request will be sent at the end.', error));
         return;
       }
       if (!valid(['firm', 'email'])) return;
@@ -216,11 +229,13 @@
       submit.setAttribute('aria-busy', 'true');
       $('#demo-fail').hidden = true;
       try {
+        const correcting = received;
         await sendRequest(lead);
+        received = true;
         form.hidden = true;
         $('#demo-plan').hidden = true;
         const reach = lead.whatsapp === 'Yes' ? `on ${lead.phone}` : `by phone on ${lead.phone} or by email at ${lead.email}`;
-        $('#demo-success-text').textContent = `Thank you, ${lead.name}. We’ll contact you ${reach} to ${trialEnquiry ? 'agree your trial dates and set up your firm. Your trial hasn’t started yet' : 'arrange a time'}.`;
+        $('#demo-success-text').textContent = `${correcting ? 'Your details are updated' : 'Thank you'}, ${lead.name}. We’ll contact you ${reach} to ${trialEnquiry ? 'agree your trial dates and set up your firm. Your trial hasn’t started yet' : 'arrange a time'}.`;
         $('#demo-success').hidden = false;
         $('#demo-success').focus();
       } catch (error) {
