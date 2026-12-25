@@ -64,3 +64,7 @@
   .ca-roles{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:28px}
   .ca-price{padding-block:48px}
 }
+.ca-hero .ca-trial,.ca-price .ca-trial{background:transparent;color:var(--fv-green-dark);border:1px solid var(--fv-green);box-shadow:none}
+.ca-hero .ca-trial:hover,.ca-price .ca-trial:hover{background:var(--fv-green);color:var(--fv-white)}
+.ca-price p a{text-decoration:underline;text-underline-offset:3px;color:var(--fv-green-dark)}
+@media(max-width:600px){.ca-hero .hero-actions,.ca-price-actions{gap:12px}.ca-hero .hero-actions>.button,.ca-price-actions>.button{width:100%}.ca-price-actions{width:100%}}
