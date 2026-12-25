@@ -10,10 +10,6 @@
     const total = 999 + seatCost + storageCost;
     root.querySelector('#pv-seats-display').textContent = seats;
     root.querySelector('#pv-storage-display').replaceChildren(document.createTextNode(String(storage)), Object.assign(document.createElement('span'), {textContent:'GB'}));
-    root.querySelector('#pv-seat-quantity').textContent = `${seats - 3} added`;
-    root.querySelector('#pv-storage-quantity').textContent = storageBlocks ? `${storageBlocks * 50}GB added` : '0 added';
-    root.querySelector('#pv-seat-cost').textContent = money(seatCost);
-    root.querySelector('#pv-storage-cost').textContent = money(storageCost);
     root.querySelector('#pv-configuration').textContent = `${seats} seats · ${storage}GB storage`;
     root.querySelector('#pv-estimate-cta').href = `/book-demo/?seats=${seats}&storage=${storage}`;
     root.querySelector('[data-change="seats:-1"]').disabled = seats <= 3;
