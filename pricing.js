@@ -32,7 +32,16 @@
       if (progress < 1) animation = requestAnimationFrame(tick);
     }
     animation = requestAnimationFrame(tick);
+    plans.forEach(link => link.toggleAttribute('data-chosen', link.dataset.plan === `${seats}:${storage}`));
   }
+  // The pricing page's example firms fill in the calculator. Each link then jumps to it.
+  const plans = document.querySelectorAll('[data-plan]');
+  plans.forEach(link => link.addEventListener('click', () => {
+    const [people, storage] = link.dataset.plan.split(':').map(Number);
+    seats = people;
+    storageBlocks = (storage - 20) / 50;
+    update();
+  }));
   root.querySelectorAll('[data-change]').forEach(button => button.addEventListener('click', () => {
     const [field, amount] = button.dataset.change.split(':');
     if (field === 'seats') seats = Math.max(3, Math.min(999, seats + Number(amount)));

@@ -194,3 +194,139 @@ body .booking-panel.cv-form{background-color:var(--fv-white);padding:32px}
 .cf-fail{margin:18px 0 0;padding:12px 14px;border:1px solid var(--fv-error);border-radius:var(--fv-radius-3);color:var(--fv-error);font-size:15px;line-height:1.5}
 .cf-fail[hidden]{display:none}
 .cf-fix button{padding:0}
+
+/* Cards, each with the part of the product it describes. Homepage and CA firms page. */
+.hf-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
+.hf-card{grid-column:span 5;display:flex;flex-direction:column;gap:28px;padding:32px;border-radius:var(--fv-radius-1);background:var(--fv-hover-solid)}
+.hf-card.hf-wide{grid-column:span 7}
+.hf-card h3{margin:0;font-size:26px;font-weight:600;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+.hf-card .hf-text p{margin:12px 0 0;max-width:52ch;text-wrap:pretty;font-size:17px;line-height:1.55;color:var(--fv-muted)}
+.hf-art{flex:1;display:flex;align-items:center;font-size:15px;line-height:1.4}
+.hf-panel{flex:1;min-width:0;padding:20px;border-radius:var(--fv-radius-2);background:var(--fv-white)}
+.hf-in ul{flex:none;width:130px;margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.hf-in li{padding:12px 16px;border-radius:var(--fv-radius-3);background:var(--fv-green-dark);color:var(--fv-white);font-weight:600}
+.hf-in svg{flex:none;width:56px;height:156px;fill:none;stroke:var(--fv-green);stroke-width:2}
+.hf-in .hf-panel>*{display:block;padding:9px 0;border-bottom:1px solid var(--fv-border);overflow-wrap:anywhere}
+.hf-in .hf-panel>:last-child{border:0}
+table.hf-access{display:table;border-collapse:separate;border-spacing:0;text-align:center}
+.hf-access th,.hf-access td{padding:12px 4px;font-weight:600;border-top:1px solid var(--fv-border)}
+.hf-access tr:first-child>*{border:0;font-weight:400;color:var(--fv-muted)}
+.hf-access th:first-child{text-align:left}
+.hf-access small{display:block;font-size:13px;font-weight:400;color:var(--fv-muted)}
+.hf-dark{background:var(--fv-green-dark);color:var(--fv-white)}
+.hf-dark .hf-panel{color:var(--fv-text)}
+.hf-card.hf-dark h3{font-size:32px}
+.hf-card.hf-dark .hf-text p{color:inherit}
+.hf-leave{margin:0;padding-top:20px;border-top:1px solid rgb(244 244 245/.25);font-size:17px;line-height:1.5}
+.hf-leave strong{display:block;font-size:20px}
+.hf-log strong{display:block;padding:14px 0 6px;color:var(--fv-muted);font-size:14px;font-weight:600}
+.hf-log strong:first-child{padding-top:0}
+.hf-log p{display:flex;gap:14px;margin:0;padding:10px 0;border-top:1px solid var(--fv-border)}
+.hf-log time{flex:none;color:var(--fv-muted);font-variant-numeric:tabular-nums}
+.hf-log span{min-width:0;overflow-wrap:anywhere}
+.hf-access td.y::before{content:'';display:block;width:20px;height:20px;margin:auto;border-radius:50%;background:var(--fv-green)}
+.hf-access td:not(.y):not(:first-child)::before{content:'';display:block;width:12px;height:2px;margin:auto;background:var(--fv-border)}
+/* Pricing: one main button, the calculator's is second */
+#pricing .pv-pricing-layout .pv-base-card{background:var(--fv-green-dark)!important;border-color:var(--fv-green-dark);color:var(--fv-white)}
+#pricing .pv-base-card :is(h3,p,span,strong,li,a.cv-text-link){color:inherit}
+#pricing .pv-base-card .pv-icon{stroke:currentColor;color:inherit}
+#pricing .pv-base-card .pv-included,#pricing .pv-base-card .pv-included>div{border-color:rgb(244 244 245/.3)}
+#pricing .pv-base-card .pv-book-button{background:var(--fv-white);color:var(--fv-green-dark)}
+#pricing .pv-base-card .pv-book-button:hover{background:var(--fv-hover-solid)}
+#pricing .cv-estimate-cta{background:none;border:1px solid var(--fv-green);color:var(--fv-green)}
+#pricing .cv-estimate-cta:hover{background:var(--fv-green);color:var(--fv-white)}
+#pricing :is(.pv-addon-copy p){font-size:14px}
+@media(max-width:900px){
+  .hf-card,.hf-card.hf-wide{grid-column:1/-1}
+}
+@media(max-width:600px){
+  .hf-grid{gap:14px}
+  .hf-card{gap:22px;padding:24px 18px 18px}
+  .hf-card h3{font-size:23px}
+  .hf-panel{padding:14px}
+  .hf-card.hf-dark h3{font-size:27px}
+  .hf-in ul{width:98px}
+  .hf-in li{padding:10px 12px}
+  .hf-in svg{width:26px;height:140px}
+  .hf-in .hf-panel>*{font-size:14px}
+}
+
+/* The chat demo band, and the steps beside the closing form. Homepage and CA firms page. */
+.chat-workflow{background:var(--fv-hover-solid)}
+.fv-stage-track span,body .fv-pill{font-size:13px}
+body .fv-card{height:min(500px,calc(100vh - 80px))}
+.hc-steps{grid-template-columns:minmax(0,1fr);gap:0;margin:36px 0 28px;counter-reset:step;max-width:520px}
+.hc-steps li{position:relative;padding:0 0 26px 58px;border:0;counter-increment:step}
+.hc-steps li::before{content:counter(step);position:absolute;left:0;top:0;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--fv-white);color:var(--fv-green-dark);font-weight:600}
+.hc-steps li:not(:last-child)::after{content:'';position:absolute;left:17px;top:42px;bottom:6px;width:2px;background:rgb(244 244 245/.35)}
+.hc-steps strong{padding-top:5px}
+.hc-steps span{margin-top:4px;color:inherit}
+@media(max-width:900px){
+  /* Phones and tablets reach the form before the detail about setup */
+  .cv-close-copy{display:contents}
+  .cv-close-copy h2{order:1}.cv-close-copy h2+p{order:2;margin-top:-18px}.cv-close .cv-form{order:3}.cv-close .cv-or{order:4;margin:0}.cv-close .hc-steps{order:5;margin:8px 0 0}
+}
+@media(max-width:600px){
+  body .fv-card{height:440px}
+}
+
+/* The hero loop. Homepage and CA firms page. */
+.hl{position:relative;max-width:min(540px,max(400px,calc((100vh - 130px)*.75)));margin-inline:auto}
+.hl video{display:block;width:100%;height:auto;aspect-ratio:3/4;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 97%,transparent),linear-gradient(transparent,#000 2%,#000 97%,transparent);mask-composite:intersect}
+
+/* WhatsApp chats. The wording and layout follow FirmVault's own replies in the demo film. */
+.wa{display:flex;flex-direction:column;flex:1;min-width:0;overflow:hidden;border:1px solid var(--fv-border);border-radius:var(--fv-radius-2);background:#efeae2;color:var(--fv-text);font-size:15px;line-height:1.4}
+.wa p{margin:0}
+.wa-top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f8f8f9;border-bottom:1px solid #e1e1e4;line-height:1.25}
+.wa-top b{font-size:15px;font-weight:600}
+.wa small{display:block;font-size:12.5px;color:var(--fv-muted)}
+.wa-av{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--fv-black);color:#fff}
+.wa-av .fv-symbol{width:19px;height:21px;background:#fff}
+.wa-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:16px 12px;background:#f1f1f1 var(--whatsapp-wallpaper) center/420px}
+.wa-m{position:relative;align-self:flex-start;min-width:112px;max-width:88%;padding:7px 11px 21px;border-radius:12px;border-top-left-radius:3px;background:#fff;box-shadow:0 1px 1.5px rgb(11 11 13/.15);overflow-wrap:anywhere}
+.wa-m.wa-out{align-self:flex-end;border-radius:12px;border-top-right-radius:3px;background:#d9fdd3}
+.wa-m p+p{margin-top:9px}
+.wa-m time{position:absolute;right:10px;bottom:4px;display:flex;align-items:center;gap:4px;font-size:11.5px;color:#59625c}
+.wa-m time svg{width:16px;height:11px;fill:none;stroke:#2196d9;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wa-doc{display:flex;gap:10px;align-items:center;margin:-1px -5px 3px;padding:9px 10px;border-radius:8px;background:#f3f3f5}
+.wa-out .wa-doc{background:#c9f1c2}
+.wa-doc b{font-weight:500}
+.wa-doc i{flex:none;width:28px;height:34px;padding-top:16px;border-radius:4px;background:#c9303d;color:#fff;font:700 9px/1 var(--fv-font-body);text-align:center;clip-path:polygon(0 0,68% 0,100% 24%,100% 100%,0 100%)}
+.wa-doc .wa-xls{background:#137a43}
+.wa-out small{color:#4b5a4d}
+.wa-btns{width:88%}
+.wa-act{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 -11px;padding:9px;border-top:1px solid #e8e8eb;color:#007a4d;font-size:15px;font-weight:500}
+.wa-btns p+.wa-act{margin-top:9px}
+.wa-act:last-of-type{margin-bottom:-17px}
+.wa-act svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+
+/* FirmVault's filing form, as it opens from the chat */
+.ff{flex:1;display:flex;flex-direction:column;min-width:0;padding:20px;border:1px solid var(--fv-border);border-radius:var(--fv-radius-2);background:#fafafb;color:var(--fv-text);font-size:14px;line-height:1.4}
+.ff strong{margin-bottom:12px;font-size:19px;font-weight:600}
+.ff>b{margin-bottom:5px;font-weight:600}
+.ff-in{position:relative;margin-bottom:12px;padding:9px 34px 9px 12px;border:1px solid #d9d9de;border-radius:9px;background:#fff}
+.ff-in::after{content:'';position:absolute;right:15px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid var(--fv-text);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ff small{font-size:13px;color:var(--fv-muted)}
+.ff-tags{display:flex;flex-wrap:wrap;gap:8px 14px;margin:8px 0 16px}
+.ff-tags span{display:flex;align-items:center;gap:7px}
+.ff-tags span::before{content:'';flex:none;display:grid;place-items:center;width:17px;height:17px;border:1.5px solid #8b8b93;border-radius:5px;background:#fff;font-size:12px;font-weight:700;line-height:1}
+.ff-tags .on::before{content:'✓';border-color:#157a48;background:#157a48;color:#fff}
+.ff-go{margin-top:auto;padding:11px;border-radius:9px;background:#157a48;color:#fff;font-size:15px;font-weight:600;text-align:center}
+
+/* The interactive demo uses the same bubbles */
+body .fv-demo .fv-message{border:0;box-shadow:0 1px 1.5px rgb(11 11 13/.15)}
+body .fv-demo .fv-message:not(.is-out){background:#fff}
+body .fv-demo .fv-message.is-out{background:#d9fdd3}
+body .fv-demo .fv-message.is-out,body .fv-demo .fv-message.is-out *{color:var(--fv-text)}
+body .fv-demo .fv-file,body .fv-demo .fv-file:hover{background:#c9f1c2}
+body .fv-demo .is-in .fv-file,body .fv-demo .is-in .fv-file:hover,body .fv-demo .fv-quote{background:#f3f3f5}
+body .fv-demo .fv-message.is-out .fv-file-icon{color:#fff}
+body .fv-demo .fv-file-icon,body .fv-demo .fv-staged-icon{background:#c9303d;color:#fff}
+body .fv-demo .fv-message-buttons{gap:0;overflow:hidden;border-radius:0 0 10px 10px}
+body .fv-demo .fv-message-buttons button{border-radius:0;background:#fff}
+body .fv-demo .is-out .fv-ticks{color:#1a7fb8!important}
+@media(max-width:380px){
+  .wa-body{padding:14px 8px}
+  .wa-m{max-width:97%}
+  .wa-doc{gap:8px;padding:8px}
+}
