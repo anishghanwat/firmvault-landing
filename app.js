@@ -65,13 +65,21 @@
 
   const track = (event, data = {}) => { (window.dataLayer = window.dataLayer || []).push({ event, ...data }); };
   // One way to deliver a lead, shared by the forms and the chat demo.
+  // A retry of the same details keeps its id, so the server saves it once.
+  let last = {};
+  function requestId(lead) {
+    const details = JSON.stringify(lead);
+    if (last.details !== details) last = { details, id: crypto.randomUUID?.() };
+    return last.id;
+  }
   async function sendLead(lead) {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), 12000);
     try {
-      const response = await fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead), signal: abort.signal });
+      const response = await fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...lead, id: requestId(lead) }), signal: abort.signal });
       const result = await response.json();
       if (!response.ok || result.ok !== true) throw new Error(`Demo request failed: ${response.status}`);
+      last = {};
       track('demo_request_sent', { lead_source: lead.source });
     } catch (error) {
       track('demo_request_failed', { lead_source: lead.source });
