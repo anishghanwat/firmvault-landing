@@ -177,3 +177,4 @@ body .booking-panel.cv-form{background-color:var(--fv-white);padding:32px}
 @keyframes cv-done{0%,33%{opacity:0}35%,100%{opacity:1}}
 @keyframes cv-type{0%,46%{width:0}58%,95%{width:11ch}98%,100%{width:0}}
 @keyframes cv-dim{0%,58%{opacity:1}61%,95%{opacity:.25}98%,100%{opacity:1}}
+.cv-more{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
