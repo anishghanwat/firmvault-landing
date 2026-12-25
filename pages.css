@@ -181,3 +181,32 @@ body .bk-top .booking-panel{grid-area:form;box-shadow:0 30px 60px -30px rgb(0 0 
 /* Once the request is in, the thank-you replaces the form's title and step 1 is done. */
 .bk-top .booking-panel:has(#demo-success:not([hidden]))>h2{display:none}
 .bk-demo:has(#demo-success:not([hidden])) .hc-steps li:first-child::before{content:'✓'}
+
+/* Contact: the main route in green, the rest as icon cards */
+.pg-tiles>.container{gap:16px}
+.pg-tiles article:not(.pg-main-route){padding:28px;border:0;border-radius:var(--fv-radius-1);background:var(--fv-hover-solid)}
+.pg-tiles article:not(.pg-main-route) .pg-mail{color:var(--fv-green-dark)!important}
+.pg-tiles article>.pg-icon{display:block;margin-bottom:20px}
+.pg-tiles .pg-main-route{padding:44px;border:0;background:var(--fv-green-dark);color:var(--fv-white)}
+.pg-tiles .pg-main-route h2,.pg-tiles .pg-main-route p{color:inherit}
+.pg-tiles .pg-main-route .pg-mail{color:inherit!important}
+.pg-tiles .pg-main-route .button{background:var(--fv-white);border-color:var(--fv-white);color:var(--fv-green-dark)}
+.pg-tiles .pg-main-route .button-secondary{background:transparent;color:var(--fv-white)}
+.pg-tiles .pg-main-route .button:hover{background:var(--fv-green);border-color:var(--fv-white);color:var(--fv-white)}
+
+/* Not found */
+.nf-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:44px 0 0;padding:0;list-style:none}
+.nf-links a{display:block;height:100%;padding:26px;border-radius:var(--fv-radius-2);background:var(--fv-hover-solid);color:var(--fv-text)!important;transition:background .2s}
+.nf-links a:hover{background:var(--fv-border)}
+.nf-links .pg-icon{display:block;margin-bottom:18px}
+.nf-links strong,.nf-links span{display:block}
+.nf-links strong{font-size:19px}
+.nf-links span{margin-top:5px;font-size:16px;color:var(--fv-muted)}
+@media(max-width:900px){.nf-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  .pg-tiles article:not(.pg-main-route){padding:22px 20px}
+  .pg-tiles .pg-main-route{padding:26px 20px}
+  .nf-links{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:28px}
+  .nf-links a{display:grid;grid-template-columns:28px 1fr;gap:0 16px;padding:18px}
+  .nf-links .pg-icon{grid-row:1/3;margin:0}
+}
