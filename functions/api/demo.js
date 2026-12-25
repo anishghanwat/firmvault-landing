@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: POST /api/demo
 // Sends each demo request to a Slack-compatible incoming webhook.
 // Set DEMO_WEBHOOK_URL as an encrypted variable in the Pages project settings.
-const LIMITS = { name: 100, firm: 150, phone: 20, email: 254, type: 60, plan: 120, enquiry: 20 };
+const LIMITS = { name: 100, firm: 150, phone: 20, email: 254, type: 60, plan: 120, enquiry: 20, time: 20, source: 20, note: 200 };
 const reply = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -20,16 +20,25 @@ export async function onRequestPost({ request, env }) {
     lead[key] = String(input[key] ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
   }
   const digits = lead.phone.replace(/\D/g, '').length;
-  if (!lead.name || !lead.firm || digits < 10 || digits > 15) return reply(400, { ok: false });
+  // The chat demo asks for a number first, then a name and firm as a follow-up.
+  const fromChat = lead.source === 'chat';
+  if ((!fromChat && (!lead.name || !lead.firm)) || digits < 10 || digits > 15) return reply(400, { ok: false });
   if (!env.DEMO_WEBHOOK_URL) {
     console.error('DEMO_WEBHOOK_URL is not set, so a demo request was not delivered.');
     return reply(503, { ok: false });
   }
 
-  const lines = [`New FirmVault ${lead.enquiry || 'demo'} request`, `Name: ${lead.name}`, `Firm: ${lead.firm}`, `WhatsApp: ${lead.phone}`];
+  const title = !fromChat ? `New FirmVault ${lead.enquiry || 'demo'} request` : lead.note ? 'More details from a chat demo lead' : 'New lead from the FirmVault chat demo';
+  const lines = [title];
+  if (lead.name) lines.push(`Name: ${lead.name}`);
+  if (lead.firm) lines.push(`Firm: ${lead.firm}`);
+  lines.push(`WhatsApp: ${lead.phone}`);
+  if (lead.note) lines.push(`Name and firm: ${lead.note}`);
+  if (lead.time) lines.push(`Best time to call: ${lead.time}`);
   if (lead.email) lines.push(`Email: ${lead.email}`);
   if (lead.type) lines.push(`Practice: ${lead.type}`);
   if (lead.plan) lines.push(`Plan: ${lead.plan}`);
+  if (lead.source && !fromChat) lines.push(`Sent from: ${lead.source}`);
   try {
     const sent = await fetch(env.DEMO_WEBHOOK_URL, {
       method: 'POST',

@@ -5,6 +5,13 @@
     if (link) (window.dataLayer = window.dataLayer || []).push({ event: 'cta_click', cta_location: link.dataset.cta });
   });
 
+  // Jumping to the form puts the cursor in it, except on touch screens where that opens the keyboard.
+  document.addEventListener('click', event => {
+    if (event.target.closest('a[href="#book"]') && matchMedia('(hover: hover)').matches) {
+      setTimeout(() => document.querySelector('#demo-name')?.focus({ preventScroll: true }), 600);
+    }
+  });
+
   const bar = document.querySelector('#cv-sticky');
   if (!bar || !('IntersectionObserver' in window)) return;
   // Hide the bar wherever another demo button, or the chat it would cover, is on screen.
