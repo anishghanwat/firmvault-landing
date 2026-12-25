@@ -122,18 +122,6 @@
   }
 
   // If the request can't be delivered, hand the visitor a ready-made email instead of losing them.
-  function showEmailFallback(lead) {
-    const subject = `FirmVault ${trialEnquiry ? 'free-trial' : 'demo'} enquiry — ${lead.firm.replace(/[\r\n]/g, ' ')}`;
-    const details = [['Name', lead.name], ['Firm', lead.firm], ['Mobile', lead.phone], ['Email', lead.email], ['Firm type', lead.type], ['Team size', lead.team], ['WhatsApp messages', lead.whatsapp], ['Plan', lead.plan]]
-      .filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`).join('\n');
-    const body = `Hello FirmVault team,\n\n${trialEnquiry ? "I'd like to request a free trial for our firm." : "I'd like to arrange a demo for our firm."}\n\n${details}\n\nPlease contact me to coordinate a suitable time.\n\nThank you,\n${lead.name}`;
-    $('#email-copy').value = `To: contact@nexosk.in\nSubject: ${subject}\n\n${body}`;
-    $('#email-open').href = `mailto:contact@nexosk.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    $('#email-status').textContent = 'We couldn’t send your request from this page. It’s ready below: send it from your email app, or copy it to contact@nexosk.in.';
-    $('#email-fallback').hidden = false;
-    $('#email-fallback').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'nearest' });
-  }
-
   // Step one asks how to reach the visitor and is saved as they continue. Step two completes the same request.
   if (form) {
     form.noValidate = true;
@@ -141,6 +129,30 @@
     const field = name => form.elements[name];
     const value = name => String(new FormData(form).get(name) || '').replace(/\s+/g, ' ').trim();
     const stepTwo = $('#demo-step-2');
+    let startSaved = false;
+
+    // A dropped connection or a busy server gets one more try before the visitor sees an error.
+    // The request keeps its id, so it is still saved once.
+    async function sendRequest(lead) {
+      try { await sendLead(lead, { id: formId }); }
+      catch (error) {
+        if (error.name === 'AbortError' || (error.status && error.status < 500)) throw error;
+        await new Promise(done => setTimeout(done, 1500));
+        await sendLead(lead, { id: formId });
+      }
+    }
+    function showFailure(error) {
+      const fail = $('#demo-fail');
+      fail.textContent = error.status === 429
+        ? 'We’ve had several requests from this number in the last hour. Please try again later.'
+        : startSaved
+          ? 'Your firm’s details didn’t go through. We’ve saved your name and number, so we can still contact you. Please try again to complete your request.'
+          : 'Your request didn’t go through. Everything you typed is still here. Please check your connection and try again.';
+      fail.hidden = false;
+      const label = $('.cf-send', form).firstChild;
+      label.textContent = 'Try again ';
+      fail.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'nearest' });
+    }
 
     // Indian numbers can be typed with or without +91. Anything else that starts with + is kept as typed.
     function phoneNumber() {
@@ -193,7 +205,7 @@
         $('#demo-summary').textContent = `${lead.name}, ${lead.phone}`;
         goTo(2);
         track('demo_form_step', { form_step: 2, lead_source: lead.source });
-        if (formId) sendLead({ ...lead, firm: '', email: '' }, { id: formId, started: true }).catch(error => console.error('Step one was not saved. The full request will be sent at the end.', error));
+        if (formId) sendLead({ ...lead, firm: '', email: '' }, { id: formId, started: true }).then(() => { startSaved = true; }, error => console.error('Step one was not saved. The full request will be sent at the end.', error));
         return;
       }
       if (!valid(['firm', 'email'])) return;
@@ -202,9 +214,9 @@
       if (submit.disabled) return;
       submit.disabled = true;
       submit.setAttribute('aria-busy', 'true');
-      $('#email-fallback').hidden = true;
+      $('#demo-fail').hidden = true;
       try {
-        await sendLead(lead, { id: formId });
+        await sendRequest(lead);
         form.hidden = true;
         $('#demo-plan').hidden = true;
         const reach = lead.whatsapp === 'Yes' ? `on ${lead.phone}` : `by phone on ${lead.phone} or by email at ${lead.email}`;
@@ -213,21 +225,11 @@
         $('#demo-success').focus();
       } catch (error) {
         console.error(error);
-        showEmailFallback(lead);
+        showFailure(error);
       } finally {
         submit.disabled = false;
         submit.removeAttribute('aria-busy');
       }
     });
   }
-  $('#copy-email')?.addEventListener('click', async () => {
-    const text = $('#email-copy').value;
-    try {
-      await navigator.clipboard.writeText(text);
-      $('#email-status').textContent = 'Request copied. Paste it into an email to contact@nexosk.in and send it to arrange your demo.';
-    } catch {
-      $('#email-copy').focus(); $('#email-copy').select();
-      $('#email-status').textContent = 'Your request is selected. Copy it and email it to contact@nexosk.in.';
-    }
-  });
 })();

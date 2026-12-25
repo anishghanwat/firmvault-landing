@@ -2,6 +2,10 @@
 
 The firmvault.app website: plain HTML, CSS and JavaScript, with no build step.
 
+## Run it on your computer
+
+With Node 22.13 or newer, run `node dev.mjs` and open http://localhost:3000. The form works: requests are saved in `.local/leads.db`, which stays out of Git, and the Slack message is printed in the terminal instead of being sent. Other local servers show the pages, but the form can't save there.
+
 ## Deploy on Cloudflare Pages
 
 1. Connect this repository. Leave the build command empty and set the output directory to `/`.
@@ -18,7 +22,7 @@ Use a separate database for preview deployments, so test requests don't mix with
 
 The form has two steps. Step one (name and mobile) is saved and posted as "request started". Step two adds the firm and email to the same row and posts again with the same lead ID.
 
-- If the request can't be saved, or `DB` is missing, the visitor is offered a ready-made email instead.
+- If the request can't be saved, or `DB` is missing, the page tries once more, then asks the visitor to try again. Their details stay in the form.
 - If Slack fails, the request stays saved. It is sent again after the next request that does reach Slack.
 
 Useful queries for the database Console:

@@ -53,7 +53,6 @@ a.fv-chip{display:inline-flex;align-items:center;text-decoration:none}
 .cv-success{margin-top:20px;outline:0}
 .cv-success h3{font-size:24px;margin:0 0 10px}
 .cv-success p{font-size:17px;line-height:1.6;margin:0 0 14px}
-#email-open{margin:14px 0}
 
 /* Keep the price beside the buttons on small screens, above the illustration. */
 @media(max-width:900px){
@@ -203,3 +202,5 @@ body .booking-panel.cv-form{background-color:var(--fv-white);padding:32px}
 .cf-phone:has([aria-invalid=true]){border-color:var(--fv-error)}
 .cf-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin:0 0 18px;padding:6px 14px;border:1px solid var(--fv-border);border-radius:var(--fv-radius-3);font-size:15px;overflow-wrap:anywhere}
 .cf-summary button{min-height:44px;padding:0 4px;border:0;background:none;color:var(--fv-green);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cf-fail{margin:18px 0 0;padding:12px 14px;border:1px solid var(--fv-error);border-radius:var(--fv-radius-3);color:var(--fv-error);font-size:15px;line-height:1.5}
+.cf-fail[hidden]{display:none}
