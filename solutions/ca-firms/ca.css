@@ -1,0 +1,70 @@
+/* Page for CA firms. Loads after conversion.css and uses the design tokens. */
+.ca-hero{padding:88px 0 96px}
+.ca-hero>.container{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:64px;align-items:center}
+.ca-hero h1{margin:0;font-size:clamp(38px,4.5vw,64px);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
+.ca-hero-copy>p{margin:24px 0 0;max-width:520px;font-size:19px;line-height:1.55;color:var(--fv-muted)}
+.ca-hero-copy>.ca-small{font-size:14px;margin-top:20px}
+.ca-hero .hero-actions,.ca-price-actions{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:28px}
+.ca-hero .hero-actions>a:not(.button),.ca-price-actions>a:not(.button){display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.ca-folder{border:1px solid var(--fv-border);border-radius:var(--fv-radius-1);background:var(--fv-layer-tint);overflow:hidden}
+.ca-folder header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 24px;background:var(--fv-green-dark);color:var(--fv-white)}
+.ca-folder header strong{font-size:22px;font-weight:600}
+.ca-folder header span{font-size:14px}
+.ca-folder ul{list-style:none;margin:0;padding:0 24px}
+.ca-folder li{display:grid;grid-template-columns:44px minmax(0,1fr) 112px 72px;gap:12px;align-items:center;min-height:62px;border-bottom:1px solid var(--fv-border);font-size:14px;color:var(--fv-muted)}
+.ca-folder li strong{color:var(--fv-text);font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.ca-type{font-size:12px;font-weight:600;color:var(--fv-green)}
+.ca-folder>p{margin:0;padding:14px 24px 18px;font-size:13px;color:var(--fv-muted)}
+
+.ca-days{border-top:1px solid var(--fv-border)}
+.ca-days h2,.ca-access h2{margin:0;max-width:18ch;text-wrap:balance}
+.ca-list{margin-top:44px}
+.ca-list article{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:64px;align-items:center;padding:32px 0;border-top:1px solid var(--fv-border)}
+.ca-list h3{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.02em;font-weight:600;text-wrap:balance}
+.ca-list article>div>p{margin:10px 0 0;max-width:56ch;font-size:17px;line-height:1.6;color:var(--fv-muted)}
+.ca-talk{display:flex;flex-direction:column;gap:8px}
+.ca-list .ca-talk p{margin:0;padding:10px 16px;border-radius:16px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.ca-list .ca-talk .ca-out{align-self:flex-end;background:var(--fv-green);color:var(--fv-white);border-bottom-right-radius:4px}
+.ca-list .ca-talk .ca-in{align-self:flex-start;border:1px solid var(--fv-border);color:var(--fv-text);border-bottom-left-radius:4px}
+.ca-list .ca-talk .ca-log{border:1px solid var(--fv-border);color:var(--fv-muted);border-radius:var(--fv-radius-3)}
+.ca-log strong{color:var(--fv-text)}
+
+.ca-access{border-top:1px solid var(--fv-border)}
+.ca-roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:44px}
+.ca-roles>div{border-top:1px solid var(--fv-text);padding-top:18px}
+.ca-roles h3{margin:0;font-size:21px;font-weight:600}
+.ca-roles p{margin:10px 0 0;font-size:17px;line-height:1.6;color:var(--fv-muted)}
+.ca-trust{margin:44px 0 0;font-size:17px;line-height:1.6;font-weight:600}
+
+.ca-price{background:var(--fv-layer-tint);border-block:1px solid var(--fv-border);padding-block:64px}
+.ca-price>.container{display:flex;justify-content:space-between;align-items:center;gap:48px}
+.ca-price h2{margin:0;font-size:clamp(32px,3.6vw,46px)}
+.ca-price p{margin:14px 0 0;max-width:60ch;font-size:17px;line-height:1.6;color:var(--fv-muted)}
+.ca-price-actions{margin:0;flex:none}
+
+@media(max-width:900px){
+  .ca-hero{padding:56px 0 64px}
+  .ca-hero>.container{grid-template-columns:minmax(0,1fr);gap:44px}
+  .ca-list article{gap:32px}
+  .ca-price>.container{flex-direction:column;align-items:flex-start;gap:24px}
+}
+@media(max-width:600px){
+  .ca-hero{padding:36px 0 48px}
+  .ca-hero-copy>p{font-size:17px;margin-top:16px}
+  .ca-hero .hero-actions{margin-top:20px}
+  .ca-folder header{padding:16px 18px}
+  .ca-folder ul{padding:0 18px}
+  .ca-folder li{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;min-height:0}
+  .ca-folder li strong{grid-column:1/-1}
+  .ca-type{display:none}
+  .ca-folder>p{padding:12px 18px 14px}
+  .ca-list{margin-top:28px}
+  .ca-list article{grid-template-columns:minmax(0,1fr);gap:18px;padding:26px 0}
+  .ca-list h3{font-size:21px}
+  .ca-roles{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:28px}
+  .ca-price{padding-block:48px}
+}
+.ca-hero .ca-trial,.ca-price .ca-trial{background:transparent;color:var(--fv-green-dark);border:1px solid var(--fv-green);box-shadow:none}
+.ca-hero .ca-trial:hover,.ca-price .ca-trial:hover{background:var(--fv-green);color:var(--fv-white)}
+.ca-price p a{text-decoration:underline;text-underline-offset:3px;color:var(--fv-green-dark)}
+@media(max-width:600px){.ca-hero .hero-actions,.ca-price-actions{gap:12px}.ca-hero .hero-actions>.button,.ca-price-actions>.button{width:100%}.ca-price-actions{width:100%}}
