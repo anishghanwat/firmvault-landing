@@ -257,3 +257,22 @@ table.hf-access{display:table;border-collapse:separate;border-spacing:0;text-ali
   .hf-in svg{width:26px;height:140px}
   .hf-in .hf-panel>*{font-size:14px}
 }
+
+/* The chat demo band, and the steps beside the closing form. Homepage and CA firms page. */
+.chat-workflow{background:var(--fv-hover-solid)}
+.fv-stage-track span,body .fv-pill{font-size:13px}
+body .fv-card{height:min(500px,calc(100vh - 80px))}
+.hc-steps{grid-template-columns:minmax(0,1fr);gap:0;margin:36px 0 28px;counter-reset:step;max-width:520px}
+.hc-steps li{position:relative;padding:0 0 26px 58px;border:0;counter-increment:step}
+.hc-steps li::before{content:counter(step);position:absolute;left:0;top:0;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--fv-white);color:var(--fv-green-dark);font-weight:600}
+.hc-steps li:not(:last-child)::after{content:'';position:absolute;left:17px;top:42px;bottom:6px;width:2px;background:rgb(244 244 245/.35)}
+.hc-steps strong{padding-top:5px}
+.hc-steps span{margin-top:4px;color:inherit}
+@media(max-width:900px){
+  /* Phones and tablets reach the form before the detail about setup */
+  .cv-close-copy{display:contents}
+  .cv-close-copy h2{order:1}.cv-close-copy h2+p{order:2;margin-top:-18px}.cv-close .cv-form{order:3}.cv-close .cv-or{order:4;margin:0}.cv-close .hc-steps{order:5;margin:8px 0 0}
+}
+@media(max-width:600px){
+  body .fv-card{height:440px}
+}

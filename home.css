@@ -8,9 +8,6 @@
 .hl video{display:block;width:100%;height:auto;aspect-ratio:3/4;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 97%,transparent),linear-gradient(transparent,#000 2%,#000 97%,transparent);mask-composite:intersect}
 
 /* Sections alternate so the page has a rhythm */
-.chat-workflow{background:var(--fv-hover-solid)}
-.fv-stage-track span,body .fv-pill{font-size:13px}
-body .fv-card{height:min(500px,calc(100vh - 80px))}
 .fv-feed>.fv-message.is-in:first-of-type,.fv-pill+.fv-message{font-size:16px;line-height:1.5}
 .cv-compare h2{max-width:none}
 .hv-table{width:100%;margin-top:44px;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:left;font-size:18px;line-height:1.5}
@@ -42,14 +39,6 @@ body .fv-card{height:min(500px,calc(100vh - 80px))}
 .hq-more>summary .faq-plus{display:none}
 .hq-more .faq-list{padding-bottom:24px}
 
-/* What happens after booking, beside the form */
-.hc-steps{grid-template-columns:minmax(0,1fr);gap:0;margin:36px 0 28px;counter-reset:step;max-width:520px}
-.hc-steps li{position:relative;padding:0 0 26px 58px;border:0;counter-increment:step}
-.hc-steps li::before{content:counter(step);position:absolute;left:0;top:0;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--fv-white);color:var(--fv-green-dark);font-weight:600}
-.hc-steps li:not(:last-child)::after{content:'';position:absolute;left:17px;top:42px;bottom:6px;width:2px;background:rgb(244 244 245/.35)}
-.hc-steps strong{padding-top:5px}
-.hc-steps span{margin-top:4px;color:inherit}
-
 /* Use cases: what each kind of firm's vault looks like */
 .hu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:44px}
 .hu-card{display:flex;flex-direction:column;padding:28px;border:1px solid var(--fv-border);border-radius:var(--fv-radius-1)}
@@ -77,9 +66,6 @@ body .fv-card{height:min(500px,calc(100vh - 80px))}
   .section-space{padding-block:76px}
   #fv-hero .hero-grid{grid-template-columns:minmax(0,1fr);gap:28px;padding-block:36px 48px}
   #fv-hero .hero-visual{order:9;max-width:620px;margin-inline:auto}
-  /* Phones and tablets reach the form before the detail about setup */
-  .cv-close-copy{display:contents}
-  .cv-close-copy h2{order:1}.cv-close-copy h2+p{order:2;margin-top:-18px}.cv-close .cv-form{order:3}.cv-close .cv-or{order:4;margin:0}.cv-close .hc-steps{order:5;margin:8px 0 0}
 }
 @media(max-width:760px){
   /* Each situation becomes a card, with the two answers one above the other */
@@ -97,7 +83,6 @@ body .fv-card{height:min(500px,calc(100vh - 80px))}
   .section-space{padding-block:60px}
   #fv-hero .hero-grid{gap:0;padding-block:32px 24px}
   #fv-hero .hero-visual{width:calc(100% + 32px);max-width:none;margin-inline:-16px}
-  body .fv-card{height:440px}
   .hu-grid{gap:14px;margin-top:28px}
   .hu-card{padding:22px 18px 14px}
   .hu-card h3{margin-bottom:12px}

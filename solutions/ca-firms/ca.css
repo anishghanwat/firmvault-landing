@@ -2,10 +2,10 @@
 .ca-hero{padding:88px 0 96px}
 .ca-hero>.container{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:64px;align-items:center}
 .ca-hero h1{margin:0;font-size:clamp(38px,4.5vw,64px);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
-.ca-hero-copy>p{margin:24px 0 0;max-width:520px;font-size:19px;line-height:1.55;color:var(--fv-muted)}
+.ca-hero-copy>p{text-wrap:pretty;margin:24px 0 0;max-width:520px;font-size:19px;line-height:1.55;color:var(--fv-muted)}
 .ca-hero-copy>.ca-small{font-size:14px;margin-top:20px}
-.ca-hero .hero-actions,.ca-price-actions{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:28px}
-.ca-hero .hero-actions>a:not(.button),.ca-price-actions>a:not(.button){display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.ca-hero .hero-actions{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:28px}
+.ca-hero .hero-actions>a:not(.button){display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px}
 .ca-folder{border:1px solid var(--fv-border);border-radius:var(--fv-radius-1);background:var(--fv-layer-tint);overflow:hidden}
 .ca-folder header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 24px;background:var(--fv-green-dark);color:var(--fv-white)}
 .ca-folder header strong{font-size:22px;font-weight:600}
@@ -14,11 +14,20 @@
 .ca-folder li{display:grid;grid-template-columns:44px minmax(0,1fr) 112px 72px;gap:12px;align-items:center;min-height:62px;border-bottom:1px solid var(--fv-border);font-size:14px;color:var(--fv-muted)}
 .ca-folder li strong{color:var(--fv-text);font-size:15px;font-weight:600;overflow-wrap:anywhere}
 .ca-type{font-size:12px;font-weight:600;color:var(--fv-green)}
-.ca-folder>p{margin:0;padding:14px 24px 18px;font-size:13px;color:var(--fv-muted)}
 
-.ca-days{border-top:1px solid var(--fv-border)}
 .ca-days h2,.ca-access h2{margin:0;max-width:18ch;text-wrap:balance}
 
+/* The hero: a message on WhatsApp, and the file it finds */
+.ca-stage{position:relative;padding-bottom:150px}
+.ca-stage .ca-folder{margin-left:56px}
+.ca-ask{position:absolute;left:0;bottom:34px;width:min(400px,80%);padding:20px;border:1px solid var(--fv-border);border-radius:var(--fv-radius-2);background:var(--fv-white)}
+.ca-found{margin-inline:-24px;padding-inline:24px;background:color-mix(in srgb,var(--fv-green) 12%,var(--fv-white))}
+.ca-folder .ca-found{border-color:transparent}
+.ca-found .ca-type{color:var(--fv-green-dark)}
+.ca-talk .ca-file{display:flex;align-items:center;gap:10px}
+.ca-file svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--fv-green);stroke-width:1.8;stroke-linejoin:round}
+.ca-example{position:absolute;right:0;bottom:0;margin:0;font-size:14px;color:var(--fv-muted)}
+.ca-days{padding-top:0}
 .ca-grid{margin-top:44px}
 .ca-talk{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .ca-talk p{margin:0;padding:10px 16px;max-width:88%;border:1px solid var(--fv-border);border-radius:16px 16px 16px 4px;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
@@ -33,7 +42,6 @@
 .ca-leaver dd{margin:0;color:var(--fv-muted);text-align:right}
 .ca-leaver .ca-stay{color:var(--fv-green);font-weight:600}
 
-.ca-access{border-top:1px solid var(--fv-border)}
 .ca-side{grid-column:span 5;display:grid;gap:20px}
 .ca-side .hf-card{justify-content:space-between}
 .ca-lock{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--fv-radius-3);background:var(--fv-white);font-size:15px}
@@ -44,19 +52,37 @@
 .ca-trust li{display:flex;gap:10px}
 .ca-trust li::before{content:'✓';color:var(--fv-green)}
 
-.ca-price{background:var(--fv-layer-tint);border-block:1px solid var(--fv-border);padding-block:64px}
-.ca-price>.container{display:flex;justify-content:space-between;align-items:center;gap:48px}
-.ca-price h2{margin:0;font-size:clamp(32px,3.6vw,46px)}
-.ca-price p{margin:14px 0 0;max-width:60ch;font-size:17px;line-height:1.6;color:var(--fv-muted)}
-.ca-price-actions{margin:0;flex:none}
+.ca-price{padding-top:0}
+.ca-plan{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);overflow:hidden;border-radius:var(--fv-radius-1);background:var(--fv-hover-solid)}
+.ca-plan-price{display:flex;flex-direction:column;justify-content:center;padding:48px 40px;background:var(--fv-green-dark);color:var(--fv-white)}
+.ca-plan-price p{margin:14px 0 0;max-width:24ch;font-size:18px;line-height:1.5}
+.ca-plan-price .ca-amount{margin:0;max-width:none;font-size:clamp(60px,7vw,96px);font-weight:600;line-height:1;letter-spacing:-.05em}
+.ca-amount span{margin-left:10px;font-size:18px;font-weight:400;letter-spacing:0}
+.ca-plan-more{padding:44px 48px 32px}
+.ca-plan-more h2{margin:0;font-size:clamp(28px,3vw,40px);line-height:1.12;text-wrap:balance}
+.ca-plan-more ul{margin:22px 0 28px;padding:0;list-style:none;font-size:17px;line-height:1.5}
+.ca-plan-more li{display:flex;gap:12px;padding:6px 0}
+.ca-plan-more li::before{content:'✓';color:var(--fv-green);font-weight:600}
+.ca-price-actions{display:flex;flex-wrap:wrap;gap:14px}
+.ca-plan .ca-work{color:var(--fv-green-dark)!important;display:inline-flex;align-items:center;min-height:44px;margin-top:10px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 
 @media(max-width:900px){
+  .ca-plan{grid-template-columns:minmax(0,1fr)}
   .ca-hero{padding:56px 0 64px}
   .ca-hero>.container{grid-template-columns:minmax(0,1fr);gap:44px}
   .ca-side{grid-column:1/-1}
-  .ca-price>.container{flex-direction:column;align-items:flex-start;gap:24px}
 }
 @media(max-width:600px){
+  .ca-stage{padding-bottom:0}
+  .ca-stage .ca-folder{margin-left:0}
+  .ca-ask{position:relative;bottom:auto;width:calc(100% - 28px);margin:-18px auto 0;padding:14px}
+  .ca-stage .ca-folder ul{padding-bottom:24px}
+  .ca-found{margin-inline:-18px}
+  .ca-folder li.ca-found{padding-inline:18px}
+  .ca-example{position:static;margin-top:14px;text-align:center}
+  .ca-plan-price{padding:28px 22px}
+  .ca-plan-more{padding:26px 22px 14px}
+  .ca-price-actions .button{width:100%}
   .ca-hero{padding:36px 0 48px}
   .ca-hero-copy>p{font-size:17px;margin-top:16px}
   .ca-hero .hero-actions{margin-top:20px}
@@ -65,13 +91,10 @@
   .ca-folder li{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;min-height:0}
   .ca-folder li strong{grid-column:1/-1}
   .ca-type{display:none}
-  .ca-folder>p{padding:12px 18px 14px}
-  .ca-price{padding-block:48px}
   .ca-grid{margin-top:28px}
   .ca-side{gap:14px}
   .ca-talk p{max-width:94%;font-size:15px}
 }
 .ca-hero .ca-trial,.ca-price .ca-trial{background:transparent;color:var(--fv-green-dark);border:1px solid var(--fv-green);box-shadow:none}
 .ca-hero .ca-trial:hover,.ca-price .ca-trial:hover{background:var(--fv-green);color:var(--fv-white)}
-.ca-price p a{text-decoration:underline;text-underline-offset:3px;color:var(--fv-green-dark)}
 @media(max-width:600px){.ca-hero .hero-actions,.ca-price-actions{gap:12px}.ca-hero .hero-actions>.button,.ca-price-actions>.button{width:100%}.ca-price-actions{width:100%}}
