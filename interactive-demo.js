@@ -2,6 +2,10 @@
   const roots = document.querySelectorAll('[data-fv-demo]');
   const tagOptions = ['GST Return', 'Sales Register', 'Bank Statement', 'Audit Report', 'KYC', 'Agreement', 'Notice'];
   const SAMPLE_NAME = 'Sharma_GST_Sep.pdf';
+  const ICONS = {
+    reply: '<path d="M10 5 3 11l7 6v-4c6 0 9 2 11 6 0-6-4-10-11-10Z"/>',
+    link: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 15l6-6M10 9h5v5"/>',
+  };
 
   function initialize(root) {
     const section = root.closest('.chat-workflow');
@@ -57,6 +61,10 @@
       return element;
     }
 
+    function addIcon(element, name) {
+      element.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`);
+    }
+
     function currentStage() {
       if (state.step === 'start' || state.step === 'await_file') return 'forward';
       if (state.step === 'choice' || state.step === 'link') return 'file';
@@ -102,7 +110,7 @@
       const details = createElement('span');
       details.append(
         createElement('strong', 'fv-file-name', file.name),
-        createElement('small', 'fv-file-size', `PDF · ${file.sizeLabel}`),
+        createElement('small', 'fv-file-size', `${file.sizeLabel} · pdf`),
       );
       card.append(details);
       if (file.name === SAMPLE_NAME) {
@@ -146,6 +154,7 @@
         message.buttons.forEach((item) => {
           const button = createElement('button', '', item.label);
           button.type = 'button';
+          addIcon(button, item.id === 'link' ? 'link' : 'reply');
           button.dataset.buttonId = item.id;
           button.disabled = state.busy || Boolean(message.buttonsUsed);
           buttonList.append(button);
@@ -163,7 +172,9 @@
         offer.dataset.fvSample = '';
         const name = createElement('span', 'fv-offer-name');
         name.append(createElement('span', 'fv-file-icon', 'PDF'), createElement('b', '', SAMPLE_NAME));
-        offer.append(makePreview(), name, createElement('span', 'fv-offer-go', 'Tap to send this file'));
+        const go = createElement('span', 'fv-offer-go', 'Send this file');
+        addIcon(go, 'reply');
+        offer.append(makePreview(), name, go);
         fragment.append(
           createElement('div', 'fv-pill', 'Today'),
           createElement('div', 'fv-message is-in', 'Hi, I’m FirmVault. Send me a client’s document and I’ll help you file it, then find it again.'),
@@ -243,7 +254,7 @@
         state.stagedFile ? 'Now tap send'
         : state.step === 'filed' ? `list ${clientWord()}`
         : state.step === 'listed' ? 'send'
-        : state.step === 'done' && !state.leadPhone ? 'Your WhatsApp number'
+        : state.step === 'done' && !state.leadPhone ? 'WhatsApp number'
         : state.step === 'done' && !state.leadDone ? 'Your name and firm' : 'Message';
       messageInput.inputMode = state.step === 'done' && !state.leadPhone ? 'tel' : 'text';
       stagedStrip.hidden = !state.stagedFile;
@@ -596,7 +607,7 @@
           });
           void bot({
             text: 'Ready to file 1 file. Tap File. It works once and expires in 15 minutes.',
-            buttons: [{ id: 'link', label: '↗  File' }],
+            buttons: [{ id: 'link', label: 'File' }],
           }).then((completed) => {
             if (completed) setStep('link');
           }).catch((error) => console.error('Could not show the filing link.', error));
@@ -657,6 +668,19 @@
       void send(text).catch((error) => console.error('Could not continue the demo.', error));
     }
 
+    // With nothing typed, the send button sends the suggested reply.
+    function sendTyped() {
+      if (state.busy) return;
+      const text = messageInput.value;
+      const suggested = chips.querySelector('.cv-start-chip');
+      if (!text.trim() && !state.stagedFile && suggested) {
+        suggested.click();
+        return;
+      }
+      messageInput.value = '';
+      safeSend(text);
+    }
+
     function handleKeyDown(event) {
       if (state.sheetOpen) {
         if (event.key === 'Escape') {
@@ -689,10 +713,7 @@
         event.target === messageInput
       ) {
         event.preventDefault();
-        if (state.busy) return;
-        const text = messageInput.value;
-        messageInput.value = '';
-        safeSend(text);
+        sendTyped();
       }
     }
 
@@ -711,10 +732,7 @@
       render();
     });
     root.querySelector('[data-fv-send]').addEventListener('click', () => {
-      if (state.busy) return;
-      const text = messageInput.value;
-      messageInput.value = '';
-      safeSend(text);
+      sendTyped();
     });
     root.addEventListener('click', (event) => {
       if (event.target.closest('[data-fv-sample]')) {

@@ -347,13 +347,12 @@ body .fv-pill{padding:4px 11px;border-radius:9px;background:#fff;font-size:13px;
 .fv-prev span{color:var(--fv-muted)}
 .fv-prev i{display:block;height:4px;margin-top:8px;border-radius:2px;background:#e4e4e7}
 .fv-prev i:last-child{width:62%}
-.fv-offer{align-self:flex-end;width:min(290px,88%);margin-top:4px;padding:9px;border:2px dashed #3c9b7f;border-radius:14px;background:#e9fbe4;color:var(--fv-text);font:inherit;text-align:left;cursor:pointer;transition:transform .15s,background .15s}
-.fv-offer:hover{background:#d9fdd3;transform:translateY(-2px)}
-.fv-offer .fv-prev{margin:0 0 9px;min-width:0}
-.fv-offer-name{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+.fv-offer{position:relative;align-self:flex-end;width:min(290px,88%);margin-top:4px;padding:6px;border:0;border-radius:12px 3px 12px 12px;background:#d9fdd3;box-shadow:0 1px 1.5px rgb(11 11 13/.15);color:var(--fv-text);font:inherit;text-align:left;cursor:pointer;transition:transform .15s,background .15s}
+.fv-offer:hover{background:#cdf8c5;transform:translateY(-1px)}
+.fv-offer .fv-prev{margin:0;min-width:0;border-radius:8px 8px 0 0}
+.fv-offer-name{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:0 0 8px 8px;background:#c9f1c2;overflow-wrap:anywhere}
 .fv-offer-name b{font-weight:600}
-.fv-offer-go{display:block;margin:10px -9px -9px;padding:10px;border-top:1px solid #bfe5b8;color:var(--fv-green-dark);font-weight:600;text-align:center}
-body .fv-demo .fv-message-buttons button:not(:disabled){color:#007a4d;font-weight:600}
+.fv-offer-go{display:flex;align-items:center;justify-content:center;gap:9px;margin:6px -6px -6px;padding:11px;border-top:1px solid #bfe5b8;color:#006b57;font-size:16px;font-weight:500}
 body .fv-dock{background:#f8f8f9}
 body .fv-demo .fv-input{border-radius:22px!important;background:#fff;border-color:#d9d9de}
 body .fv-demo .fv-send{border:0;border-radius:50%!important}
@@ -383,3 +382,56 @@ body .fv-demo .fv-tag{display:flex;align-items:center;gap:8px;min-height:36px;pa
   .fv-offer .fv-prev i{display:none}
 }
 @media(prefers-reduced-motion:reduce){.td-steps li,.fv-offer{transition:none}}
+
+/* WhatsApp details for the live demo and the example chats. #008069 is WhatsApp's own green. */
+body .fv-header{gap:10px;padding:9px 14px 9px 8px}
+.fv-ic{flex:none;width:23px;height:23px;fill:none;stroke:var(--fv-text);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fv-back{width:26px;height:26px;margin-right:-6px}
+.fv-header .fv-deco{margin-left:8px}
+.fv-header .fv-restart{color:var(--fv-text);font-size:20px}
+body .fv-demo .fv-message{padding:7px 10px;border-radius:12px;font-size:15.5px;line-height:1.38}
+body .fv-demo .fv-message.is-in{border-top-left-radius:0}
+body .fv-demo .fv-message.is-out{border-top-right-radius:0}
+.fv-message::before,.fv-offer::before,.wa-m::before{content:'';position:absolute;top:0;width:9px;height:12px;background:inherit}
+.fv-message.is-in::before,.wa-m::before{left:-8px;clip-path:polygon(0 0,100% 0,100% 100%)}
+.fv-message.is-out::before,.fv-offer::before,.wa-m.wa-out::before{left:auto;right:-8px;clip-path:polygon(0 0,100% 0,0 100%)}
+body .fv-demo .fv-offer{border-top-right-radius:0}
+.wa-m{border-top-left-radius:0}.wa-m.wa-out{border-top-right-radius:0}
+body .fv-feed{padding-inline:18px;gap:9px}
+.wa-body{padding-inline:16px}
+/* The time sits on the last line of the text, as in WhatsApp. */
+.fv-text::after{content:'';display:inline-block;width:68px}
+.is-out .fv-text::after{width:86px}
+.fv-time{position:relative;font-size:11.5px;line-height:16px;color:#59625c}
+.fv-text+.fv-time{margin-top:-15px}
+body .fv-demo .fv-message.is-out .fv-time{color:#4b5a4d}
+body .fv-demo .fv-file-icon{width:28px;height:34px;padding-top:13px;font-size:9px;line-height:1;clip-path:polygon(0 0,68% 0,100% 24%,100% 100%,0 100%)}
+body .fv-demo .fv-prev+.fv-file{margin:-4px -4px 3px;border-radius:0 0 8px 8px}
+body .fv-demo .is-in .fv-file-name{color:var(--fv-text)}
+body .fv-demo .fv-file-name,.fv-offer-name b{font-weight:500}
+body .fv-demo .fv-quote{margin:0 -4px 6px;padding:6px 10px;border-left:4px solid #2f86d6;border-radius:8px;background:#f0f1f3;font-size:13.5px}
+body .fv-demo .fv-quote strong{color:#1f74bf;font-size:13.5px}
+body .fv-demo .is-out .fv-quote{border-color:#b06a00;background:#c9f1c2}
+body .fv-demo .fv-message.is-out .fv-quote strong{color:#7f4c00}
+body .fv-demo .fv-message-buttons{margin:8px -10px -7px;border-top:1px solid #e8e8eb;border-radius:0 0 12px 12px}
+body .fv-demo .fv-message-buttons button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:9px;border-top:1px solid #e8e8eb;color:#008069;font-size:16px;font-weight:500}
+body .fv-demo .fv-message-buttons button:first-child{border-top:0}
+body .fv-demo .fv-message-buttons button:hover:not(:disabled){background:#f3f8f6}
+body .fv-demo .fv-message-buttons button:disabled{color:#6b6b74}
+.fv-message-buttons svg,.fv-offer-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wa-act{color:#008069;font-size:16px}
+.wa-ic{display:flex;gap:16px;margin-left:auto}
+body .fv-demo .fv-chip{padding:9px 18px;border:0;background:#fff;color:#006b57;font-size:15px;font-weight:500;box-shadow:0 1px 1.5px rgb(11 11 13/.2)}
+body .fv-demo .fv-chip.cv-start-chip,body .fv-demo .fv-chip.cv-start-chip:hover{background:#008069;color:#fff}
+body .fv-demo .fv-chip.cv-start-chip:hover{background:#006b57}
+.fv-field{position:relative;flex:1;min-width:0;display:flex}
+body .fv-demo .fv-input{width:100%;padding-right:42px}
+.fv-stick{position:absolute;right:12px;top:50%;margin-top:-11px;width:22px;height:22px;stroke:#6b6b74;pointer-events:none}
+.fv-attach svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.fv-attach.is-next{color:#008069}
+body .fv-demo .fv-send,body .fv-demo .fv-send:hover{background:#008069;color:#fff}
+.fv-send svg{margin-left:3px}
+@media(max-width:380px){.fv-deco,.wa-ic{display:none}}
+#how-it-works .fv-demo .fv-input{border-radius:22px!important}
+@media(max-width:980px){.fv-compose-row .fv-deco,.fv-stick{display:none}body .fv-demo .fv-input{padding-right:14px}}
+@media(max-width:380px){.fv-offer-name b,body .fv-demo .fv-file-name{font-size:14px}}
