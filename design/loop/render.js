@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const http = require('http'), fs = require('fs'), path = require('path');
-const root = path.join(__dirname, '../..'), FPS = 30, POSTER = 10;
+const root = path.join(__dirname, '../..'), FPS = 30, POSTER = 19;
 const types = { '.html': 'text/html', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
 (async () => {
   const server = http.createServer((q, r) => {
