@@ -1,7 +1,11 @@
 (() => {
   const roots = document.querySelectorAll('[data-fv-demo]');
-  const tagOptions = ['Agreement', 'GST', 'KYC', 'Bank statement', 'Notice'];
+  const tagOptions = ['GST Return', 'Sales Register', 'Bank Statement', 'Audit Report', 'KYC', 'Agreement', 'Notice'];
   const SAMPLE_NAME = 'Sharma_GST_Sep.pdf';
+  const ICONS = {
+    reply: '<path d="M10 5 3 11l7 6v-4c6 0 9 2 11 6 0-6-4-10-11-10Z"/>',
+    link: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 15l6-6M10 9h5v5"/>',
+  };
 
   function initialize(root) {
     const section = root.closest('.chat-workflow');
@@ -31,7 +35,8 @@
     let sentUrl = null;
     let activeLinkMessageId = null;
     let lastStage = null;
-    let selectedTags = ['Agreement'];
+    let selectedTags = [];
+    let startedAt = 0;
     let disposed = false;
 
     function sizeLabel(bytes) {
@@ -46,7 +51,7 @@
           minute: '2-digit',
           hour12: true,
         })
-        .toLowerCase();
+        .toUpperCase();
     }
 
     function createElement(tag, className, text) {
@@ -56,13 +61,13 @@
       return element;
     }
 
+    function addIcon(element, name) {
+      element.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`);
+    }
+
     function currentStage() {
-      if (
-        state.step === 'start' ||
-        state.step === 'await_file' ||
-        state.step === 'choice'
-      ) return 'forward';
-      if (state.step === 'link') return 'file';
+      if (state.step === 'start' || state.step === 'await_file') return 'forward';
+      if (state.step === 'choice' || state.step === 'link') return 'file';
       if (state.step === 'filed') return 'organise';
       return 'retrieve';
     }
@@ -73,19 +78,25 @@
         lastStage = stage;
         root.dataset.stage = stage;
       }
-      root.querySelectorAll('[data-fv-stage]').forEach((item) => {
-        if (item.dataset.fvStage === stage) item.setAttribute('aria-current', 'step');
+      const order = ['forward', 'file', 'organise', 'retrieve'];
+      const now = state.step === 'done' ? order.length : order.indexOf(stage);
+      const mark = (item, index) => {
+        item.classList.toggle('is-done', index < now);
+        if (index === now) item.setAttribute('aria-current', 'step');
         else item.removeAttribute('aria-current');
-      });
-      if (section) {
-        section.classList.add('fv-demo-active');
-        section.querySelectorAll('[data-chat-chapter]').forEach((item, index) => {
-          const itemStage = ['forward', 'file', 'organise', 'retrieve'][index];
-          const current = itemStage === stage;
-          item.classList.toggle('is-current', current);
-          item.setAttribute('aria-hidden', String(!current));
-        });
-      }
+      };
+      root.querySelectorAll('[data-fv-stage]').forEach(mark);
+      section?.querySelectorAll('[data-chat-chapter]').forEach(mark);
+      const finish = section?.querySelector('[data-fv-finish]');
+      if (finish) finish.hidden = state.step !== 'done';
+    }
+
+    // A small picture of the sample return, as WhatsApp shows above a PDF.
+    function makePreview() {
+      const preview = createElement('span', 'fv-prev');
+      preview.setAttribute('aria-hidden', 'true');
+      preview.append(createElement('b', '', 'GST return'), createElement('span', '', 'Sharma Traders · September 2026'), createElement('i'), createElement('i'), createElement('i'));
+      return preview;
     }
 
     function makeFileCard(file) {
@@ -99,9 +110,14 @@
       const details = createElement('span');
       details.append(
         createElement('strong', 'fv-file-name', file.name),
-        createElement('small', 'fv-file-size', `PDF · ${file.sizeLabel}`),
+        createElement('small', 'fv-file-size', `${file.sizeLabel} · pdf`),
       );
       card.append(details);
+      if (file.name === SAMPLE_NAME) {
+        const holder = document.createDocumentFragment();
+        holder.append(makePreview(), card);
+        return holder;
+      }
       return card;
     }
 
@@ -125,7 +141,9 @@
 
       const footer = createElement('div', 'fv-time', message.time);
       if (message.side === 'out') {
-        const ticks = createElement('i', 'fv-ticks', '✓✓');
+        const ticks = createElement('i', 'fv-ticks');
+        ticks.innerHTML = '<svg viewBox="0 0 16 11" aria-hidden="true"><path d="m1 6 3 3.5L10.5 1.5M7.5 9l.5.5L15 1.5"/></svg>';
+        ticks.setAttribute('role', 'img');
         ticks.setAttribute('aria-label', 'Delivered');
         footer.append(ticks);
       }
@@ -136,6 +154,7 @@
         message.buttons.forEach((item) => {
           const button = createElement('button', '', item.label);
           button.type = 'button';
+          addIcon(button, item.id === 'link' ? 'link' : 'reply');
           button.dataset.buttonId = item.id;
           button.disabled = state.busy || Boolean(message.buttonsUsed);
           buttonList.append(button);
@@ -148,10 +167,18 @@
     function renderFeed() {
       const fragment = document.createDocumentFragment();
       if (state.step === 'start' && state.messages.length === 0) {
+        const offer = createElement('button', 'fv-offer');
+        offer.type = 'button';
+        offer.dataset.fvSample = '';
+        const name = createElement('span', 'fv-offer-name');
+        name.append(createElement('span', 'fv-file-icon', 'PDF'), createElement('b', '', SAMPLE_NAME));
+        const go = createElement('span', 'fv-offer-go', 'Send this file');
+        addIcon(go, 'reply');
+        offer.append(makePreview(), name, go);
         fragment.append(
           createElement('div', 'fv-pill', 'Today'),
           createElement('div', 'fv-message is-in', 'Hi, I’m FirmVault. Send me a client’s document and I’ll help you file it, then find it again.'),
-          createElement('div', 'fv-pill', 'This is a live demo. Start with the green button.'),
+          offer,
         );
       } else {
         state.messages.forEach((message) => fragment.append(makeMessage(message)));
@@ -170,33 +197,37 @@
       feed.scrollTop = feed.scrollHeight;
     }
 
+    function sampleChip() {
+      const chip = createElement('button', 'fv-chip cv-start-chip', 'Send the sample file');
+      chip.type = 'button';
+      chip.dataset.fvSample = '';
+      return chip;
+    }
+
+    // Sends the next message for visitors who would rather tap than type.
+    function nextChip(text) {
+      const chip = createElement('button', 'fv-chip cv-start-chip', `Send “${text}”`);
+      chip.type = 'button';
+      chip.dataset.fvChip = text;
+      return chip;
+    }
+
+    function clientWord() {
+      return (state.meta?.client || 'Sharma Traders').split(' ')[0].toLowerCase();
+    }
+
     function renderChips() {
       chips.replaceChildren();
       if (state.busy) return;
       if (state.step === 'start') {
-        const quick = createElement('button', 'fv-chip cv-start-chip', 'File a sample document');
-        quick.type = 'button';
-        quick.dataset.fvSample = '';
-        const hi = createElement('button', 'fv-chip', 'Hi');
-        hi.type = 'button';
-        hi.dataset.fvChip = 'Hi';
-        chips.append(quick, hi);
+        chips.append(sampleChip(), createElement('span', 'fv-hint', 'or tap + for your own'));
       } else if (state.step === 'filed') {
-        const find = createElement('button', 'fv-chip', 'Find');
-        find.type = 'button';
-        find.dataset.fvChip = 'Find';
-        chips.append(find);
+        chips.append(nextChip(`list ${clientWord()}`));
       } else if (state.step === 'listed') {
-        const send = createElement('button', 'fv-chip', 'Send 0');
-        send.type = 'button';
-        send.dataset.fvChip = 'Send 0';
-        chips.append(send);
+        chips.append(nextChip('send'));
       } else if (state.step === 'await_file') {
         if (state.stagedFile) return;
-        const sample = createElement('button', 'fv-chip', 'Use a sample file');
-        sample.type = 'button';
-        sample.dataset.fvSample = '';
-        chips.append(sample, createElement('span', 'fv-hint', 'or tap + to attach your own'));
+        chips.append(sampleChip(), createElement('span', 'fv-hint', 'or tap + for your own'));
       } else if (state.step === 'done') {
         if (state.leadPhone) return;
         const book = createElement('a', 'fv-chip', 'Use the form instead');
@@ -204,7 +235,7 @@
         book.dataset.cta = 'chat-complete';
         chips.append(book);
       } else if (state.step === 'choice' || state.step === 'link') {
-        chips.append(createElement('span', 'fv-hint', 'Use the buttons in the chat above'));
+        chips.append(createElement('span', 'fv-hint', state.step === 'choice' ? 'Tap File in the chat above' : 'Tap File in the chat above to open the form'));
       }
     }
 
@@ -212,15 +243,18 @@
       if (disposed) return;
       renderFeed();
       renderChips();
-      attachButton.disabled = state.busy || state.step !== 'await_file';
+      const canAttach = !state.busy && (state.step === 'start' || state.step === 'await_file');
+      attachButton.disabled = !canAttach;
       attachButton.classList.toggle(
         'is-next',
-        !state.busy && state.step === 'await_file' && !state.stagedFile,
+        canAttach && !state.stagedFile,
       );
       messageInput.readOnly = state.busy;
       messageInput.placeholder =
-        state.step === 'await_file' ? 'Attach a document, then send'
-        : state.step === 'done' && !state.leadPhone ? 'Your WhatsApp number'
+        state.stagedFile ? 'Now tap send'
+        : state.step === 'filed' ? `list ${clientWord()}`
+        : state.step === 'listed' ? 'send'
+        : state.step === 'done' && !state.leadPhone ? 'WhatsApp number'
         : state.step === 'done' && !state.leadDone ? 'Your name and firm' : 'Message';
       messageInput.inputMode = state.step === 'done' && !state.leadPhone ? 'tel' : 'text';
       stagedStrip.hidden = !state.stagedFile;
@@ -229,6 +263,8 @@
         root.querySelector('[data-fv-staged-size]').textContent = sizeLabel(state.stagedFile.size);
       }
       sheet.hidden = !state.sheetOpen;
+      // The area below the chat has just changed height, so settle at the newest message.
+      feed.scrollTop = feed.scrollHeight;
       updateStage();
     }
 
@@ -310,6 +346,7 @@
       state.sheetOpen = false;
       state.leadPhone = '';
       state.leadDone = false;
+      startedAt = 0;
       activeLinkMessageId = null;
       fileInput.value = '';
       messageInput.value = '';
@@ -323,32 +360,11 @@
         if (completed) setStep('await_file');
         return;
       }
-      const today = new Date().toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'short',
-      });
-      const rows = [
-        `${sent.name} ${today}`,
-        'Sharma_GST_Sep.pdf 19 Nov',
-        'Patil_Bank_Stmt_Oct.pdf 19 Nov',
-        'KYC_PAN_Scan.pdf 18 Nov',
-        'Lease_Agreement_v3.pdf 18 Nov',
-        'ITR_AY26_Acknowledgement.pdf 17 Nov',
-        'Audit_Schedule_Q2.pdf 17 Nov',
-        'Legal_Notice_Reply.pdf 15 Nov',
-        'Property_Papers_Scan.pdf 14 Nov',
-        'Bank_Stmt_Sep.pdf 14 Nov',
-      ];
-      const completed = await bot(
-        {
-          text:
-            'Showing 1–10 of 21, newest first.\n' +
-            rows.map((row, index) => `${index}. ${row}`).join('\n') +
-            '\nReply “send 0,1” to get some of this list, or “send” for all of it.',
-          buttons: [{ id: 'more', label: 'More' }],
-        },
-        900,
-      );
+      const { client } = state.meta;
+      const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      const completed = await bot({
+        text: `Searched: Client: ${client}\n\n0. ${sent.name} · ${today}\n\nReply send to get it.`,
+      }, 900);
       if (completed) setStep('listed');
     }
 
@@ -356,7 +372,7 @@
       const sent = state.sentFile;
       const meta = state.meta;
       if (!sent || !meta) {
-        await bot({ text: 'Reply “send 0” to get your file back.' });
+        await bot({ text: 'Reply send to get your file back.' });
         return;
       }
       let completed = await bot(
@@ -370,28 +386,11 @@
         600,
       );
       if (!completed) return;
-      completed = await bot(
-        {
-          quote: { title: 'You', text: 'Send 0' },
-          text: `Sending 1 file.\n${sent.name}   ${meta.client}   ${meta.tags[0]}`,
-        },
-        500,
-      );
-      if (!completed) return;
-      completed = await bot(
-        {
-          text:
-            '✓ Document retrieved. Access logged.\n' +
-            'That’s the full loop: forward, file, find, retrieve.\n' +
-            'Tap the file above to download it.',
-        },
-        600,
-      );
-      if (!completed) return;
+      const seconds = Math.round((Date.now() - startedAt) / 1000);
       completed = await bot({
         text:
-          'That was the demo. Want this for your firm?\n' +
-          'Type your WhatsApp number and we’ll contact you to arrange a 20-minute walkthrough. Your number goes to the FirmVault team.',
+          (startedAt && seconds < 60 ? `Filed and found again in ${seconds} seconds.` : 'That’s it. Filed, and found again.') +
+          '\n\nWant this for your firm? Type your WhatsApp number and we’ll contact you to arrange a 20-minute walkthrough. Your number goes to the FirmVault team.',
       }, 900);
       if (completed) setStep('done');
     }
@@ -400,6 +399,8 @@
       if (state.busy) return;
       const text = textValue.trim();
       if (!text && !state.stagedFile) return;
+      if (state.stagedFile && state.step === 'start') setStep('await_file');
+      if (!startedAt) startedAt = Date.now();
 
       if (state.step === 'await_file') {
         if (!state.stagedFile) {
@@ -432,7 +433,7 @@
         });
         const completed = await bot({
           quote: { title: 'You', text: `${file.name} • 1 file` },
-          text: 'Receiving files.\nFile it now, skip and file later, or cancel to delete them.',
+          text: 'Receiving files. Waiting one minute for more.',
           buttons: [
             { id: 'file', label: 'File' },
             { id: 'skip', label: 'Skip' },
@@ -446,25 +447,18 @@
       addMessage('out', { text });
       if (state.step === 'start') {
         const completed = await bot({
-          text: 'Hi! Send me a document to file.\nUse the sample file below, or tap + to attach your own.',
+          text: 'Hi! Send me a document to file.\nUse the sample file below, or tap + for your own.',
         });
         if (completed) setStep('await_file');
       } else if (state.step === 'filed') {
-        if (/^find\b/i.test(text)) await showList();
-        else await bot({ text: 'Type “Find” to see what’s in the vault.' });
+        const query = text.toLowerCase().match(/^(?:list|find)\b\s*(.*)$/);
+        if (query && (!query[1] || query[1].includes(clientWord()))) await showList();
+        else await bot({ text: `This demo holds one file. Type “list ${clientWord()}” to find it.` });
       } else if (state.step === 'listed') {
-        const match = text.toLowerCase().match(/^send\s*([\d,\s]*)$/);
-        if (!match) {
-          await bot({ text: 'Reply “send 0” to get your file back.' });
-        } else if (match[1].trim() && !/^0[,\s]*$/.test(match[1].trim())) {
-          await bot({
-            text: 'Only item 0 is your real file here. The rest are samples.\nTry “send 0”.',
-          });
-        } else {
-          await sendBack();
-        }
+        if (/^send[\s0,]*$/i.test(text)) await sendBack();
+        else await bot({ text: 'Reply send to get your file back.' });
       } else if (state.step === 'choice' || state.step === 'link') {
-        await bot({ text: 'Please use the buttons above to continue.' });
+        await bot({ text: 'Please tap File above to continue.' });
       } else if (state.step === 'done') {
         await handleLead(text);
       }
@@ -516,9 +510,10 @@
       activeLinkMessageId = messageId;
       state.sheetOpen = true;
       const isSample = state.sentFile && state.sentFile.name === SAMPLE_NAME;
-      root.querySelector('[data-fv-client]').value = isSample ? 'Sharma Traders' : 'Nexosk';
-      root.querySelector('[data-fv-period]').value = isSample ? 'September 2026' : 'FY27';
-      selectedTags = [isSample ? 'GST' : 'Agreement'];
+      root.querySelector('[data-fv-client]').value = isSample ? 'Sharma Traders' : 'Patil & Co';
+      root.querySelector('[data-fv-year]').value = 'FY27';
+      root.querySelector('[data-fv-period]').value = isSample ? 'Q2' : '';
+      selectedTags = [isSample ? 'GST Return' : 'Agreement'];
       renderTags();
       render();
       root.querySelector('[data-fv-client]').focus();
@@ -559,7 +554,7 @@
     async function submitFiling() {
       const meta = {
         client: root.querySelector('[data-fv-client]').value,
-        period: root.querySelector('[data-fv-period]').value,
+        period: `${root.querySelector('[data-fv-period]').value} ${root.querySelector('[data-fv-year]').value}`.trim(),
         tags: selectedTags.length ? [...selectedTags] : ['Untagged'],
       };
       closeSheet(false);
@@ -578,9 +573,8 @@
           text:
             'Filed 1 file.\n' +
             `Client: ${meta.client}\n` +
-            `Tag: ${meta.tags.join(', ')}\n` +
-            `File type: ${(sent.name.split('.').pop() || 'file').toUpperCase()}\n` +
             `Period: ${meta.period}\n` +
+            `Tags: ${meta.tags.join(', ')}\n` +
             `${sent.name}   ${sizeLabel(sent.sizeBytes)}`,
         });
         if (completed) setStep('filed');
@@ -608,12 +602,12 @@
       if (state.step === 'choice') {
         if (buttonId === 'file') {
           addMessage('out', {
-            quote: { title: 'FirmVault', text: 'Receiving files.' },
+            quote: { title: 'FirmVault', text: 'Receiving files. Waiting one minute for more.' },
             text: 'File',
           });
           void bot({
-            text: 'Received 1 file.\nTap Link to file them. It works once and expires in 15 minutes.',
-            buttons: [{ id: 'link', label: '↗  Link' }],
+            text: 'Ready to file 1 file. Tap File. It works once and expires in 15 minutes.',
+            buttons: [{ id: 'link', label: 'File' }],
           }).then((completed) => {
             if (completed) setStep('link');
           }).catch((error) => console.error('Could not show the filing link.', error));
@@ -638,11 +632,6 @@
         }
       } else if (state.step === 'link' && buttonId === 'link') {
         openSheet(messageId);
-      } else if (state.step === 'listed' && buttonId === 'more') {
-        addMessage('out', { text: 'More' });
-        void bot({
-          text: 'This demo shows the first 10.\nReply “send 0” to get your file.',
-        }).catch((error) => console.error('Could not show the More response.', error));
       }
     }
 
@@ -679,6 +668,19 @@
       void send(text).catch((error) => console.error('Could not continue the demo.', error));
     }
 
+    // With nothing typed, the send button sends the suggested reply.
+    function sendTyped() {
+      if (state.busy) return;
+      const text = messageInput.value;
+      const suggested = chips.querySelector('.cv-start-chip');
+      if (!text.trim() && !state.stagedFile && suggested) {
+        suggested.click();
+        return;
+      }
+      messageInput.value = '';
+      safeSend(text);
+    }
+
     function handleKeyDown(event) {
       if (state.sheetOpen) {
         if (event.key === 'Escape') {
@@ -711,10 +713,7 @@
         event.target === messageInput
       ) {
         event.preventDefault();
-        if (state.busy) return;
-        const text = messageInput.value;
-        messageInput.value = '';
-        safeSend(text);
+        sendTyped();
       }
     }
 
@@ -733,10 +732,7 @@
       render();
     });
     root.querySelector('[data-fv-send]').addEventListener('click', () => {
-      if (state.busy) return;
-      const text = messageInput.value;
-      messageInput.value = '';
-      safeSend(text);
+      sendTyped();
     });
     root.addEventListener('click', (event) => {
       if (event.target.closest('[data-fv-sample]')) {
