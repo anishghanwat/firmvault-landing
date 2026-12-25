@@ -4,7 +4,7 @@ The firmvault.app website: plain HTML, CSS and JavaScript, with no build step.
 
 ## Run it on your computer
 
-With Node 22.13 or newer, run `node dev.mjs` and open http://localhost:3000. The form works: requests are saved in `.local/leads.db`, which stays out of Git, and the Slack message is printed in the terminal instead of being sent. Other local servers show the pages, but the form can't save there.
+With Node 22.13 or newer, run `node dev.mjs` and open the address it prints, normally http://localhost:3000. The form works: requests are saved in `.local/leads.db`, which stays out of Git, and the Slack message is printed in the terminal instead of being sent. Other local servers show the pages, but the form can't save there.
 
 ## Deploy on Cloudflare Pages
 

@@ -2,12 +2,21 @@
 // Requests are saved in .local/leads.db, and the Slack message is printed here instead of being sent.
 // For local testing only. The live site runs on Cloudflare and never uses this file.
 import http from 'node:http';
+import net from 'node:net';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const port = Number(process.argv[2]) || 3000;
+// On Windows an older server can share the port, and the browser would keep opening that one. So look for any answer first.
+const answers = (host, port) => new Promise(done => {
+  const socket = net.connect({ host, port, timeout: 500 });
+  const finish = result => { socket.destroy(); done(result); };
+  socket.on('connect', () => finish(true)).on('error', () => finish(false)).on('timeout', () => finish(false));
+});
+const wanted = Number(process.argv[2]) || 3000;
+let port = wanted;
+while ((await Promise.all(['127.0.0.1', '::1'].map(host => answers(host, port)))).includes(true)) port++;
 const { DatabaseSync } = await import('node:sqlite').catch(() => {
   console.error(`This needs Node 22.13 or newer. You have ${process.version}. Get the current version from https://nodejs.org`);
   process.exit(1);
@@ -78,7 +87,10 @@ const server = http.createServer(async (request, response) => {
   }
 });
 server.on('error', error => {
-  console.error(error.code === 'EADDRINUSE' ? `Port ${port} is already in use. Stop the other server, or choose another port: node dev.mjs ${port + 1}` : error);
+  console.error(error.code === 'EADDRINUSE' ? `Port ${port} can't be used. Choose another one: node dev.mjs ${port + 1}` : error);
   process.exit(1);
 });
-server.listen(port, '127.0.0.1', () => console.log(`FirmVault is running at http://localhost:${port}\nThe form works here. Press Ctrl+C to stop.`));
+server.listen(port, '127.0.0.1', () => {
+  if (port !== wanted) console.log(`Another server is already using port ${wanted}. The form can't save there, so don't use that address.`);
+  console.log(`Open this address: http://localhost:${port}\nThe form works here. Press Ctrl+C to stop.`);
+});
