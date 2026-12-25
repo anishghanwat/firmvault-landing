@@ -1,32 +1,14 @@
 /* Page for CA firms. Loads after conversion.css and uses the design tokens. */
-.ca-hero{padding:88px 0 96px}
+.ca-hero{padding:40px 0 72px}
 .ca-hero>.container{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:64px;align-items:center}
 .ca-hero h1{margin:0;font-size:clamp(38px,4.5vw,64px);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
 .ca-hero-copy>p{text-wrap:pretty;margin:24px 0 0;max-width:520px;font-size:19px;line-height:1.55;color:var(--fv-muted)}
 .ca-hero-copy>.ca-small{font-size:14px;margin-top:20px}
 .ca-hero .hero-actions{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:28px}
 .ca-hero .hero-actions>a:not(.button){display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px}
-.ca-folder{border:1px solid var(--fv-border);border-radius:var(--fv-radius-1);background:var(--fv-layer-tint);overflow:hidden}
-.ca-folder header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 24px;background:var(--fv-green-dark);color:var(--fv-white)}
-.ca-folder header strong{font-size:22px;font-weight:600}
-.ca-folder header span{font-size:14px}
-.ca-folder ul{list-style:none;margin:0;padding:0 24px}
-.ca-folder li{display:grid;grid-template-columns:44px minmax(0,1fr) 112px 72px;gap:12px;align-items:center;min-height:62px;border-bottom:1px solid var(--fv-border);font-size:14px;color:var(--fv-muted)}
-.ca-folder li strong{color:var(--fv-text);font-size:15px;font-weight:600;overflow-wrap:anywhere}
-.ca-type{font-size:12px;font-weight:600;color:var(--fv-green)}
 
 .ca-days h2,.ca-access h2{margin:0;max-width:18ch;text-wrap:balance}
 
-/* The hero: a message on WhatsApp, and the file it finds */
-.ca-stage{position:relative;padding-bottom:150px}
-.ca-stage .ca-folder{margin-left:56px}
-.ca-ask{position:absolute;left:0;bottom:34px;width:min(400px,80%);padding:20px;border:1px solid var(--fv-border);border-radius:var(--fv-radius-2);background:var(--fv-white)}
-.ca-found{margin-inline:-24px;padding-inline:24px;background:color-mix(in srgb,var(--fv-green) 12%,var(--fv-white))}
-.ca-folder .ca-found{border-color:transparent}
-.ca-found .ca-type{color:var(--fv-green-dark)}
-.ca-talk .ca-file{display:flex;align-items:center;gap:10px}
-.ca-file svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--fv-green);stroke-width:1.8;stroke-linejoin:round}
-.ca-example{position:absolute;right:0;bottom:0;margin:0;font-size:14px;color:var(--fv-muted)}
 .ca-days{padding-top:0}
 .ca-grid{margin-top:44px}
 .ca-talk{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
@@ -68,29 +50,19 @@
 
 @media(max-width:900px){
   .ca-plan{grid-template-columns:minmax(0,1fr)}
-  .ca-hero{padding:56px 0 64px}
+  .ca-hero{padding:44px 0 56px}
   .ca-hero>.container{grid-template-columns:minmax(0,1fr);gap:44px}
   .ca-side{grid-column:1/-1}
 }
 @media(max-width:600px){
-  .ca-stage{padding-bottom:0}
-  .ca-stage .ca-folder{margin-left:0}
-  .ca-ask{position:relative;bottom:auto;width:calc(100% - 28px);margin:-18px auto 0;padding:14px}
-  .ca-stage .ca-folder ul{padding-bottom:24px}
-  .ca-found{margin-inline:-18px}
-  .ca-folder li.ca-found{padding-inline:18px}
-  .ca-example{position:static;margin-top:14px;text-align:center}
   .ca-plan-price{padding:28px 22px}
   .ca-plan-more{padding:26px 22px 14px}
   .ca-price-actions .button{width:100%}
-  .ca-hero{padding:36px 0 48px}
+  .ca-hero{padding:32px 0 36px}
+  .ca-hero>.container{gap:20px}
+  .ca-loop{width:calc(100% + 32px);margin-inline:-16px}
   .ca-hero-copy>p{font-size:17px;margin-top:16px}
   .ca-hero .hero-actions{margin-top:20px}
-  .ca-folder header{padding:16px 18px}
-  .ca-folder ul{padding:0 18px}
-  .ca-folder li{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;min-height:0}
-  .ca-folder li strong{grid-column:1/-1}
-  .ca-type{display:none}
   .ca-grid{margin-top:28px}
   .ca-side{gap:14px}
   .ca-talk p{max-width:94%;font-size:15px}
