@@ -21,6 +21,19 @@
     if (event.key === 'Escape' && menu?.getAttribute('aria-expanded') === 'true') { closeMenu(); menu.focus(); }
   });
   document.addEventListener('click', event => { if (!event.target.closest('.site-header')) closeMenu(); });
+  // Desktop dropdowns: click or keyboard, one open at a time.
+  const drops = $$('.nav-drop > button');
+  const setDrop = (button, open) => { button.setAttribute('aria-expanded', String(open)); button.nextElementSibling.hidden = !open; };
+  const closeDrops = except => drops.forEach(button => { if (button !== except) setDrop(button, false); });
+  drops.forEach(button => {
+    button.addEventListener('click', () => { closeDrops(button); setDrop(button, button.getAttribute('aria-expanded') !== 'true'); });
+    button.parentElement.addEventListener('focusout', event => { if (event.relatedTarget && !button.parentElement.contains(event.relatedTarget)) setDrop(button, false); });
+    button.parentElement.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') { setDrop(button, false); button.focus(); }
+    });
+    button.nextElementSibling.addEventListener('click', event => { if (event.target.closest('a')) setDrop(button, false); });
+  });
+  document.addEventListener('click', event => { if (!event.target.closest('.nav-drop')) closeDrops(); });
   matchMedia('(min-width: 981px)').addEventListener('change', event => { if (event.matches) closeMenu(); });
 
   const scatter = $('.scatter-scene');
@@ -68,7 +81,9 @@
   window.fvSendLead = sendLead;
 
   const form = $('#demo-form');
-  const trialEnquiry = location.hash === '#trial-enquiry';
+  const trialEnquiry = form?.dataset.enquiry === 'free trial';
+  // Older links to the trial form pointed at the booking page.
+  if (location.pathname === '/book-demo/' && location.hash === '#trial-enquiry') location.replace('/request-trial/');
 
   // The pricing calculator links here with the plan the visitor chose.
   let plan = '';
@@ -99,9 +114,9 @@
   // If the request can't be delivered, hand the visitor a ready-made email instead of losing them.
   function showEmailFallback(lead) {
     const subject = `FirmVault ${trialEnquiry ? 'free-trial' : 'demo'} enquiry — ${lead.firm.replace(/[\r\n]/g, ' ')}`;
-    const details = [['Name', lead.name], ['Firm', lead.firm], ['WhatsApp', lead.phone], ['Email', lead.email], ['Practice', lead.type], ['Best time to call', lead.time], ['Plan', lead.plan]]
+    const details = [['Name', lead.name], ['Firm', lead.firm], ['Mobile', lead.phone], ['Email', lead.email], ['Firm type', lead.type], ['Team size', lead.team], ['WhatsApp messages', lead.whatsapp], ['Plan', lead.plan]]
       .filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`).join('\n');
-    const body = `Hello FirmVault team,\n\n${trialEnquiry ? "I'd like to discuss a free trial and a 15-minute walkthrough for our firm." : "I'd like to arrange a demo for our firm."}\n\n${details}\n\nPlease contact me to coordinate a suitable time.\n\nThank you,\n${lead.name}`;
+    const body = `Hello FirmVault team,\n\n${trialEnquiry ? "I'd like to request a free trial for our firm." : "I'd like to arrange a demo for our firm."}\n\n${details}\n\nPlease contact me to coordinate a suitable time.\n\nThank you,\n${lead.name}`;
     $('#email-copy').value = `To: contact@nexosk.in\nSubject: ${subject}\n\n${body}`;
     $('#email-open').href = `mailto:contact@nexosk.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     $('#email-status').textContent = 'We couldn’t send your request from this page. It’s ready below: send it from your email app, or copy it to contact@nexosk.in.';
@@ -113,11 +128,11 @@
     event.preventDefault();
     const data = new FormData(form);
     const value = key => String(data.get(key) || '').trim();
-    const lead = { name: value('name'), firm: value('firm'), phone: value('phone'), email: value('email'), type: value('type'), time: value('time'), website: value('website'), source: form.dataset.source || 'booking page', plan, enquiry: trialEnquiry ? 'free trial' : 'demo' };
+    const lead = { name: value('name'), firm: value('firm'), phone: value('phone'), email: value('email'), type: value('type'), team: value('team'), whatsapp: value('whatsapp') || 'No', website: value('website'), source: form.dataset.source || 'booking page', plan, enquiry: trialEnquiry ? 'free trial' : 'demo' };
     const digits = lead.phone.replace(/\D/g, '').length;
     const problem = !lead.name ? ['#demo-name', 'Please enter your name.']
       : !lead.firm ? ['#demo-firm', 'Please enter your firm’s name.']
-      : digits < 10 || digits > 15 ? ['#demo-phone', 'Please enter a full WhatsApp number, with at least 10 digits.'] : null;
+      : digits < 10 || digits > 15 ? ['#demo-phone', 'Please enter a full mobile number, with at least 10 digits.'] : null;
     if (problem) {
       const field = $(problem[0]);
       field.setCustomValidity(problem[1]); field.reportValidity();
@@ -133,7 +148,8 @@
       await sendLead(lead);
       form.hidden = true;
       $('#demo-plan').hidden = true;
-      $('#demo-success-text').textContent = `Thank you, ${lead.name}. We’ll contact you on ${lead.phone} to arrange a time.${lead.time ? ` We’ll aim for the ${lead.time.toLowerCase()}.` : ''}`;
+      const reach = lead.whatsapp === 'Yes' ? `on ${lead.phone}` : `by phone on ${lead.phone} or by email at ${lead.email}`;
+      $('#demo-success-text').textContent = `Thank you, ${lead.name}. We’ll contact you ${reach} to ${trialEnquiry ? 'agree your trial dates and set up your firm. Your trial hasn’t started yet' : 'arrange a time'}.`;
       $('#demo-success').hidden = false;
       $('#demo-success').focus();
     } catch (error) {

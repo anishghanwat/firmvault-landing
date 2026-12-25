@@ -62,7 +62,7 @@ a.fv-chip{display:inline-flex;align-items:center;text-decoration:none}
 }
 @media(max-width:600px){#fv-hero .hero-copy>.hero-audience{order:3;margin:12px auto 24px;font-size:14px}}
 
-/* Homepage order: hero, chat, the problem with the film, features, pricing, questions. */
+/* Homepage order: hero, the problem with the film, chat, comparison, features, use cases, security, pricing, questions. */
 .chat-workflow{padding-top:88px}
 .chat-workflow .workflow-intro{margin-bottom:36px}
 .chat-workflow .workflow-intro h2{font-size:clamp(34px,3.6vw,50px);line-height:1.1;text-wrap:balance}
@@ -83,8 +83,6 @@ body .fv-chip.cv-start-chip:hover{background:var(--fv-green-dark)}
 .cv-about a,.faq-list p a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:900px){.cv-problem{grid-template-columns:minmax(0,1fr);gap:32px}}
 @media(max-width:600px){
-  /* The working chat comes straight after the hero on phones, so the drawing would repeat it. */
-  #fv-hero .hero-visual{display:none}
   .chat-workflow{padding-block:44px 28px}
   .chat-workflow .workflow-intro{margin-bottom:0}
   /* The labels under the chat already show the step. */
@@ -108,16 +106,52 @@ body .booking-panel.cv-form{background-color:var(--fv-white);padding:32px}
 .cv-form .cv-success{margin-top:0}
 @media(max-width:900px){.cv-close .container{grid-template-columns:minmax(0,1fr);gap:32px}.cv-form{max-width:560px}}
 @media(max-width:600px){body .booking-panel.cv-form{padding:24px 20px}}
-.cv-time{border:0;margin:0 0 20px;padding:0;min-width:0}
-.cv-time legend{font-size:15px;font-weight:600;line-height:1.5;margin-bottom:8px}
-.cv-time .optional{font-weight:400;font-size:12px;color:var(--fv-muted)}
-.cv-time>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.cv-time label{position:relative;display:block}
-.cv-time input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.cv-time label span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--fv-border);border-radius:var(--fv-radius-3);font-size:15px}
-.cv-time input:hover+span{background:var(--fv-hover)}
-.cv-time input:checked+span{background:var(--fv-green);border-color:var(--fv-green);color:var(--fv-white);font-weight:600}
-.cv-time input:focus-visible+span{outline:2px solid var(--fv-green);outline-offset:2px}
+.cv-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.cv-consent{display:flex;align-items:flex-start;gap:12px;margin:2px 0 20px;padding:4px 0;font-size:15px;line-height:1.5;cursor:pointer}
+.cv-consent input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--fv-green)}
+.cv-or{margin:16px 0 0;font-size:16px;line-height:1.5}
+.cv-or a{text-decoration:underline;text-underline-offset:3px;font-weight:600}
+#book .cv-close-copy .cv-or a:not(.button){color:var(--fv-white)!important}
+
+/* Free trial, the second action */
+#fv-hero .hero-actions>a.cv-hero-trial:not(.hero-primary){display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:1px solid var(--fv-green);border-radius:var(--fv-radius-3);text-decoration:none;text-transform:capitalize;font-weight:600}
+#fv-hero .hero-actions>a.cv-hero-trial:not(.hero-primary):hover{background:var(--fv-green);color:var(--fv-white)}
+.cv-text-link{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+
+/* Comparison, use cases and security */
+.cv-compare h2,.cv-uses h2,.cv-security h2{margin:0;max-width:20ch;text-wrap:balance}
+.cv-ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:40px}
+.cv-ways article{padding:32px;border:1px solid var(--fv-border);border-radius:var(--fv-radius-1)}
+.cv-ways h3{margin:0 0 20px;font-size:22px;font-weight:600}
+.cv-ways ol{margin:0;padding-left:22px;font-size:17px;line-height:1.5;color:var(--fv-muted)}
+.cv-ways li{padding:7px 0 7px 6px}
+.cv-ways .cv-way-fv{background:var(--fv-green-dark);border-color:var(--fv-green-dark);color:var(--fv-white)}
+.cv-talk{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.cv-talk p{margin:0;padding:9px 16px;border-radius:16px 16px 16px 4px;background:var(--fv-white);color:var(--fv-text);font-size:15px;line-height:1.5}
+.cv-talk .cv-out{align-self:flex-end;border-radius:16px 16px 4px 16px;background:var(--fv-green);color:var(--fv-white)}
+.cv-uses,.cv-security{border-top:1px solid var(--fv-border)}
+.cv-thirds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:40px}
+.cv-thirds>div{border-top:1px solid var(--fv-text);padding-top:18px}
+.cv-thirds h3{margin:0;font-size:21px;font-weight:600}
+.cv-thirds p{margin:10px 0 0;font-size:17px;line-height:1.6;color:var(--fv-muted)}
+.cv-thirds a{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.cv-security>.container{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px}
+.cv-security dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 40px;margin:0}
+.cv-security dt{font-size:19px;font-weight:600}
+.cv-security dd{margin:8px 0 0;font-size:16px;line-height:1.6;color:var(--fv-muted)}
+.cv-security dd a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.cv-security>.container{grid-template-columns:minmax(0,1fr);gap:32px}.cv-thirds{gap:24px}}
+@media(max-width:600px){
+  .cv-ways,.cv-thirds,.cv-security dl{grid-template-columns:minmax(0,1fr)}
+  .cv-ways{gap:14px;margin-top:26px}
+  .cv-ways article{padding:22px 20px}
+  .cv-thirds{margin-top:26px}
+  .cv-security dl{gap:22px}
+  #fv-hero .hv-mail .hv-file em{display:none}
+  #fv-hero .hv-sources .hv-file strong{font-size:11px;overflow-wrap:normal;word-break:normal;letter-spacing:-.02em}
+  #fv-hero .hv-sources .hv-file{gap:6px}
+  #fv-hero .hero-copy>.hero-actions{flex-direction:column;align-items:stretch;width:100%;gap:10px}
+}
 
 /* Hero drawing: one 12-second story. A file arrives on WhatsApp, is filed, then is found.
    Email and the filed documents are there from the first frame. */

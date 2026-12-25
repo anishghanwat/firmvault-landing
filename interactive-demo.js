@@ -394,7 +394,7 @@
       completed = await bot({
         text:
           'That was the demo. Want this for your firm?\n' +
-          'Type your WhatsApp number and we’ll contact you to arrange a 15-minute walkthrough. Your number goes to the FirmVault team.',
+          'Type your WhatsApp number and we’ll contact you to arrange a 20-minute walkthrough. Your number goes to the FirmVault team.',
       }, 900);
       if (completed) setStep('done');
     }
@@ -479,7 +479,7 @@
       state.busy = true;
       render();
       let sent = true;
-      try { await window.fvSendLead({ ...lead, source: 'chat', type: document.querySelector('#demo-form input[name="type"]')?.value || '' }); }
+      try { await window.fvSendLead({ ...lead, source: 'chat', type: document.querySelector('#demo-form [name="type"]')?.value || '' }); }
       catch (error) { console.error('Could not send the number from the chat.', error); sent = false; }
       if (disposed || expectedRun !== runId) return null;
       state.busy = false;
