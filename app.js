@@ -72,7 +72,7 @@
       const response = await fetch('/api/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead), signal: abort.signal });
       const result = await response.json();
       if (!response.ok || result.ok !== true) throw new Error(`Demo request failed: ${response.status}`);
-      track('demo_request_sent', { lead_source: lead.source, practice: lead.type || 'not given' });
+      track('demo_request_sent', { lead_source: lead.source });
     } catch (error) {
       track('demo_request_failed', { lead_source: lead.source });
       throw error;
