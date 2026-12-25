@@ -178,3 +178,10 @@ body .booking-panel.cv-form{background-color:var(--fv-white);padding:32px}
 @keyframes cv-type{0%,46%{width:0}58%,95%{width:11ch}98%,100%{width:0}}
 @keyframes cv-dim{0%,58%{opacity:1}61%,95%{opacity:.25}98%,100%{opacity:1}}
 .cv-more{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+
+/* Price breakdown, homepage and pricing page */
+.pg-lines{margin:auto 0 0;font-size:15px}
+#pricing .pg-lines+.pv-estimate{margin-top:0;padding-top:16px;border-top:1px solid var(--fv-text)}
+.pg-lines div{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--fv-border)}
+.pg-lines dt{color:var(--fv-muted)}
+.pg-lines dd{margin:0;font-variant-numeric:tabular-nums}

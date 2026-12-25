@@ -150,11 +150,8 @@
       if (state.step === 'start' && state.messages.length === 0) {
         fragment.append(
           createElement('div', 'fv-pill', 'Today'),
-          createElement(
-            'div',
-            'fv-pill',
-            'This is a live demo. File a sample document to start, or say hi.',
-          ),
+          createElement('div', 'fv-message is-in', 'Hi, I’m FirmVault. Send me a client’s document and I’ll help you file it, then find it again.'),
+          createElement('div', 'fv-pill', 'This is a live demo. Start with the green button.'),
         );
       } else {
         state.messages.forEach((message) => fragment.append(makeMessage(message)));
